@@ -6552,4 +6552,7 @@ Your phone will ring.',
     'webhooks.help_body' => 'Sends PBX events to the addresses you enter, so other systems can act on them. Events waiting to be sent are listed in the queue below.',
     'plugins.voicemail_transcription_help' => 'Enable voicemail transcription under AI → Cloud services → Voicemail. This page uses completed transcripts; configure the optional LLM above to customize their summaries.',
     'privacy.field_record_outbound' => 'Record outbound calls (inbound, queue and ring-group recording is set on each route, queue and group)',
+    'sidebar.item_sign_in_settings' => 'Sign-in',
+    'sign_in_settings.title' => 'Sign-in',
+    'sign_in_settings.desc' => 'How everyone signs in to the portal: the check on the sign-in page, an e-mail when an account signs in from a new address, and signing in only through your identity provider. Your own two-factor sign-in and passkeys are under your account\'s Security page.',
 ];
