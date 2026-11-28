@@ -108,6 +108,20 @@ Every request (call or call-back, served or refused) is in the **Recent widget r
 with the website, the visitor's address and browser: the abuse log. Rows older than 90 days are
 removed.
 
+## Sub-accounts
+
+Widgets belong to an owner, on the same ownership billing already uses. A sub-account
+(a reseller's customer, for example) manages its own widgets and sees only its own — it
+cannot open, edit, or switch off another account's widget. The same ownership applies
+to [business cards](business-cards.md).
+
+## Business cards
+
+A widget can be attached to a [business card](business-cards.md). The card's page then
+gains a call button, so the person you handed the card to can call you from the browser
+without ever seeing your number. The card's own daily call limit applies on top of the
+widget's limits.
+
 ## Notes
 
 - The visitor's browser needs WebRTC and a secure page (HTTPS) for the microphone; on sites without

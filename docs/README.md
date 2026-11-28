@@ -62,7 +62,7 @@ Administrator documentation for OwnPBX on 64-bit Linux (Ubuntu 26.04 LTS+, Debia
 | Page | What it covers |
 |------|----------------|
 | 👥 [Users & roles](users-and-roles.md) | Adding users and invitations, the `admin` account, built-in roles, permissions, *My Phone* |
-| 🛡️ [Security](security.md) | Firewall (common and per-card rules), fail2ban, the `aipbx-priv` root helper, Apache sandbox |
+| 🛡️ [Security](security.md) | Firewall (common and per-card rules), fail2ban, admin PIN (third sign-in step, vault seal on 3 wrong PINs), the `aipbx-priv` root helper, Apache sandbox |
 | 🚨 [Emergency lockdown](lockdown.md) | Signing everyone out, sealing an account, local-network-only sign-in, and locking the PBX down by text message when you cannot reach the portal |
 | 🖧 [Network ports & firewall](network-ports.md) | Complete matrix of all TCP/UDP ports, public vs LAN scopes, NAT guidelines, UFW/firewalld/iptables recipes |
 | 🛡️ [Threat model & attack surface](threat-model.md) | Security architecture, SIP exposure boundaries, WebRTC/TURNS credentials, recording retention, mobile push tokens, and AI least privilege guardrails |
@@ -89,6 +89,7 @@ Optional applications and integrations bundled with OwnPBX (`plugins/`: official
 | 🎙️ [AI Voicemail Transcription & Summary (Plugin)](ai-voicemail.md) | `ai-voicemail` | Automated Whisper audio transcription and LLM executive summaries, urgency classification, action-item extraction, and PCI-DSS PII masking |
 | 🌐 [SIP Provider Templates (Plugin)](provider-templates.md) | `provider-templates` | 1-click SIP trunk creation from community carrier profiles (Twilio, Telnyx, A1, Drei, etc.) with pre-configured PJSIP NAT, timers, and codec flags |
 | 🌐 [Website call widget (Plugin)](web-widgets.md) | `web-widgets` | "Call us" button for websites (WebRTC in the browser), call-back form, allowed websites and limits, WordPress plugin |
+| 🪪 [Business cards (Plugin)](business-cards.md) | `web-widgets` | Personal card pages, one unguessable link per person, QR / NFC tag, vCard download, optional PIN, call button via a widget |
 | ☁️ [Cloud AI services (Plugin)](cloud-ai.md) | `ai-cloud`, `ai-voicemail` | Accounts of cloud AI providers (Gemini/Gemma, OpenAI, Azure, Deepgram, Groq, NVIDIA NIM, Qwen, any OpenAI-compatible service), cloud speech to text, language models, voicemail transcription |
 | 🗣️ [Cloud TTS (Plugin)](cloud-tts.md) | `ai-tts` | Text to speech with Google, Amazon Polly, Azure, ElevenLabs or OpenAI; saving announcements |
 | 🧠 [Local AI models (Plugin)](local-ai.md) | `ai-models` | AI models on the PBX itself (EMA Lightning Turkish TTS): the runtime, downloading models, the `aipbx-ai` service and its API |

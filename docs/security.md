@@ -72,6 +72,39 @@ misconfigured phone cannot lock them out.
   Asterisk's security log and alarms in the bell and by e-mail when failed SIP authentication attempts
   exceed the configured threshold (see [PBX fine tuning](pbx-tuning.md#failed-registration-alarm)).
 
+## Admin PIN
+
+Administrators sign in in three steps: password, then TOTP, then a personal PIN
+(6–12 digits). The PIN is set on first sign-in and is stored as a hash, like a
+password. It is a third factor for the accounts that can change the system — a stolen
+password and a stolen TOTP code are still not enough on their own.
+
+Admin-only settings pages ask for the PIN again (sudo-mode, 15-minute window) before
+they open. An administrator signing in from outside the local network never gets a PIN
+prompt at all: remote and domain sign-ins get basic user functions only, and the
+admin-only pages answer 403.
+
+**Three wrong PINs in 60 minutes** locks the account out of new sign-ins for the rest
+of the hour, and — if the vault seal is configured — seals the OpenBao vault. The
+lockout blocks new logins only; a session that is already signed in keeps working
+until it ends. To recover: unseal the vault (BaoLock or 3 of the 5 unseal keys), wait
+out the hour, or reset the counter in the database:
+
+```sql
+UPDATE sys_users SET admin_pin_failures = 0, admin_pin_failures_at = NULL
+WHERE username = '611';
+```
+
+Wrong PINs do not feed the password throttle or fail2ban, so a wrong PIN cannot lock
+you out of the password step. The PIN page tells you how many attempts remain, and
+when you are locked out it tells you how many minutes are left.
+
+The seal itself is fail-closed: if the seal call to the vault fails, the session is
+still destroyed and the counter stays at 3. The seal uses a least-privilege token
+that may only seal (`sys/seal`); the token and its setup are in
+`web/docs/openbao-seal-token.md`. Leaving the token empty disables the seal while the
+lockout still applies.
+
 ## Toll fraud
 
 Three brakes, all off until switched on:
