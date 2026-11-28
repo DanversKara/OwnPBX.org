@@ -21,6 +21,8 @@ $resultBadges = [
 ?>
 <link rel="stylesheet" href="<?php echo asset('/assets/css/pages/web_widgets.css'); ?>">
 
+<?php $activeTab = 'widgets'; require dirname(__DIR__, 2) . '/widget_tabs.php'; ?>
+
 <div class="card">
     <?php echo uiPageHeaderOpen('fa-headset', t('web_widgets.title'), 'webWidgetsHelpBox'); ?>
 <span class="badge badge-secondary u-fs-11 u-ml-8"><?php echo count($widgets); ?></span>

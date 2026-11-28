@@ -1931,7 +1931,6 @@ return [
     'lockdown.col_reason' => 'By',
     'lockdown.sms_title' => 'Lock down by text message',
     'lockdown.sms_help' => 'For the day you cannot sign in at all. Text one of the numbers on this PBX from a phone on the list below. The sending number proves nothing on its own, so the message carries a passphrase and a code from your authenticator app.',
-    'sidebar.item_business_cards' => 'Business Cards',
     'cards.title' => 'Business Cards',
     'cards.add' => 'New card',
     'cards.saved' => 'Card saved.',

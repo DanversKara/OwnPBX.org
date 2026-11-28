@@ -24,6 +24,8 @@ $badges = [
 ?>
 <link rel="stylesheet" href="<?php echo asset('/assets/css/pages/business_cards.css'); ?>">
 
+<?php $activeTab = 'cards'; require dirname(__DIR__, 2) . '/widget_tabs.php'; ?>
+
 <div class="card">
     <?php echo uiPageHeaderOpen('fa-id-card', t('cards.title'), 'businessCardsHelpBox'); ?>
 <span class="badge badge-secondary u-fs-11 u-ml-8"><?php echo count($cards); ?></span>
