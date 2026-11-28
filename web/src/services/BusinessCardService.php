@@ -632,13 +632,6 @@ class BusinessCardService
         }
     }
 
-    /**
-     * The cards this viewer may see, newest first, with their view and call counts.
-     *
-     * $owner is BillingRoleBridge::listOwnerExtension(): null for an admin, who sees every
-     * card, and a string for one account's. An empty string matches nothing on purpose - a
-     * plan user with no extension gets an empty list rather than everyone's cards.
-     */
     /** How many cards this viewer can see - the number on the tab. Scoped as allCards() is. */
     public static function countCards(?string $owner = null): int
     {
@@ -657,6 +650,13 @@ class BusinessCardService
         }
     }
 
+    /**
+     * The cards this viewer may see, newest first, with their view and call counts.
+     *
+     * $owner is BillingRoleBridge::listOwnerExtension(): null for an admin, who sees every
+     * card, and a string for one account's. An empty string matches nothing on purpose - a
+     * plan user with no extension gets an empty list rather than everyone's cards.
+     */
     public static function allCards(?string $owner = null): array
     {
         $where = '';
