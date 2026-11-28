@@ -1,0 +1,102 @@
+# Upstream
+
+This fork tracks **https://github.com/mahirgul/aipbx**, branch `main`.
+
+Not to be confused with the plugins repository: `plugins.OwnPBX.org` tracks
+`mahirgul/aipbx-plugins` and records its own base in its own `UPSTREAM.md`, with
+`scripts/upstream-check.sh` there. The two are separate lineages and separate syncs.
+
+## Recorded base
+
+| | |
+|---|---|
+| Merge base | `de5179d78b1ea352c6eb601e42c60ac918629e68` |
+| Base date | 2026-11-11 |
+| Base commit | `fix(installer): handle absent keys in env_get safely under pipefail` |
+| Surveyed | 2026-11-28, fork at 1.75.96, upstream at v1.82.5 |
+
+**Move the base line above whenever upstream work is merged in**, to the upstream commit
+that was merged. Everything below was true at the survey date and is the starting point for
+the next sync, not a permanent description.
+
+## Where the two stood at the survey
+
+Both sides move fast. In the seventeen days after the base, upstream made 158 commits and
+this fork 184. Upstream's version numbers run ahead (1.82.x against our 1.75.x); they are
+not a measure of how far behind the fork is, and they are not worth chasing.
+
+Outside `web/lang/`, upstream had touched 864 files, the fork 558, and **226 the same files**.
+That overlap is the work of a sync, and it is where custom features get reverted by accident.
+
+## Migrations
+
+| | |
+|---|---|
+| Upstream | 169 |
+| This fork | 136 |
+| Shared ancestry | 107 |
+| Fork's own | 29 |
+| Upstream's new | 62 |
+
+**No ID collisions.** Every shared migration id carries the same filename on both sides, so
+no upstream migration is about to land on an id this fork has already spent. Check this again
+before every sync — a collision is the one failure that cannot be unwound after it has run on
+a live box, because Phinx records an id as done and will not revisit it.
+
+**Six shared migrations have drifted in content**, along with `baseline_schema.sql`:
+
+- `20261016090000_add_config_version_to_pbx_phones.php`
+- `20261021200000_fix_dialplan_rule_defaults.php`
+- `20261024090000_create_sys_notices.php`
+- `20261024091000_retire_signaling_capture_plugin.php`
+- `20261026130000_add_firmware_to_pbx_phones.php`
+- `20261102160000_create_advanced_pjsip_tables.php`
+
+These are the quiet hazard. Phinx keys a migration by its id, so where the same id holds
+different SQL on each side, whichever version ran first is the schema a box actually has —
+and taking upstream's copy changes the file without changing any database that already ran
+it. Resolve drift by writing a NEW migration with a NEW id that brings the schema to where it
+should be. Do not edit a migration that has already run anywhere.
+
+## What the fork must not lose
+
+Features that live only here, and that an upstream merge can silently undo:
+
+- Business cards, including the locked-down public `/card/<token>` page and its vCard
+- Web widgets with per-tenant ownership, and the toll-fraud limits on a plan subscriber
+- The billing plugin unlocking modules by plan, and `BillingRoleBridge` row ownership
+- RBAC's admin-only circuit breaker. **Three lists must agree**:
+  `auth.php::adminOnlyModuleKeys()`, `RoleRepository::adminOnlyModules()`, `RbacTest::LOCKED`.
+  Both sides have edited `auth.php`, `RbacTest.php` and `RoleMatrixTest.php` since the base,
+  so a merge here can take two of the three lists and leave the fork inconsistent. CI catches
+  it, but only after the merge is already tangled; check the three together, by hand, first.
+  Upstream has also edited `WebWidgetTest.php`, which now covers per-tenant ownership that
+  upstream does not have
+- OpenBAO sealing, the admin PIN and its lockout
+- SMS, including the emergency seal-by-text command
+- Guest mode, invites, per-user call blocking with `*86`, emergency lockdown
+
+Upstream has its own versions of some of this ground — it added guest accounts and inbound
+blacklist ownership after the base. Where both have built the same thing, compare behaviour
+before assuming either side's code is the one to keep.
+
+Leave alone, because things outside this repository depend on them: `/opt/aipbx`, the
+`aipbx-*` program names, the encryption key label, the `aipbx://` link the phone app opens,
+and the webhook headers.
+
+## Syncing
+
+1. `bash scripts/upstream-check.sh` — reports the current divergence and re-runs the
+   collision and drift checks above.
+2. Classify upstream's changes by subsystem: take, adapt, or skip, with a reason each.
+   File-by-file reading does not survive 800 files; subsystems do.
+3. Do the work on a branch and open a PR. Never merge upstream straight onto `main`: another
+   agent (Muse) pushes here too, and a fork-wide merge is not something a person can undo
+   from the app.
+4. Verify before asking for review: `php -l` on what changed, `php bin/lint_lang.php`,
+   `php bin/smoke.php` one group at a time (`--only=` takes a single group; a comma-separated
+   list matches nothing, checks nothing, and still prints `CLEAN`), and the unit tests.
+5. Move the base line in this file to the upstream commit merged, in the same PR.
+
+Translations are deliberately incomplete and are left as they are. Taking upstream's new keys
+for languages they have filled in is fine; bulk-translating is not.
