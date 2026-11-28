@@ -386,6 +386,8 @@ $resultBadges = [
                     <strong>Never available to website visitors</strong>, whatever is ticked: transferring the call (to an extension or an outside number), adding people / conference, call recording, video, star codes, and seeing who answered or where the call was forwarded. A visitor is a stranger: these would let them move your call to another number, run up your trunk, or learn your private numbers.
                 </div>
                 <label class="u-check-label-6"><input type="checkbox" name="is_active" id="widget_is_active" value="1" class="u-accent"> <?php echo t('web_widgets.is_active'); ?></label>
+                <label class="u-check-label-6"><input type="checkbox" name="profile_enabled" id="widget_profile_enabled" value="1" class="u-accent"> <?php echo t('web_widgets.profile_enabled'); ?></label>
+                <p class="u-hint u-fs-12"><?php echo t('web_widgets.profile_enabled_hint'); ?></p>
 
                 <?php echo uiModalFooter("UIHelper.closeOverlayModal('widgetModal')", t('common.save'), '', 'fa-save'); ?>
             </form>

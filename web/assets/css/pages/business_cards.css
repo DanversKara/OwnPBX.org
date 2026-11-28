@@ -43,3 +43,6 @@
     width: 100%; max-width: 320px; height: 72px; object-fit: cover;
     border-radius: 8px; display: block; margin-bottom: 8px;
 }
+
+/* A second hint under a field, on its own line. */
+.bc-note:not(#u):not(#u) { display: block; margin-top: 4px; }

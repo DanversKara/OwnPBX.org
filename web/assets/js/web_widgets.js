@@ -1,7 +1,7 @@
 /* Page script of templates/views/web_widgets/index.php */
 
 var WIDGET_DEFAULTS = {
-    id: 0, name: '', number: '', is_active: 1, dest_type: 'extension', dest_id: '',
+    id: 0, name: '', number: '', is_active: 1, profile_enabled: 0, dest_type: 'extension', dest_id: '',
     external_number: '', outbound_route_id: 0, allowed_origins: '',
     call_enabled: 1, callback_enabled: 0, callback_prefixes: '', callback_cid: '',
     max_concurrent: 2, max_call_seconds: 900, ip_hourly_limit: 10, daily_limit: 0,
@@ -42,6 +42,7 @@ function fillWidgetForm(w) {
     set('widget_position', w.position);
     set('widget_language', w.language);
     check('widget_is_active', w.is_active);
+    check('widget_profile_enabled', w.profile_enabled);
     check('widget_call_enabled', w.call_enabled);
     check('widget_callback_enabled', w.callback_enabled);
     const layout = parseWidgetJson(w.layout_json, WIDGET_LAYOUT_DEFAULTS);

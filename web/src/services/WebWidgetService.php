@@ -252,6 +252,9 @@ class WebWidgetService
             'name' => $name,
             'number' => $number,
             'is_active' => !empty($d['is_active']) ? 1 : 0,
+            // Widget only, or widget with a profile. Off is exactly a call button for a
+            // website; on lets business cards be issued against this widget.
+            'profile_enabled' => !empty($d['profile_enabled']) ? 1 : 0,
             'dest_type' => $destType,
             'dest_id' => mb_substr($destId, 0, 64),
             'external_number' => $external,

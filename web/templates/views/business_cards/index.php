@@ -4,6 +4,7 @@
  *
  * @var array                   $cards      every card, newest first
  * @var array                   $widgets    widgets a card can call through
+ * @var int                     $widgetsWithoutProfile  how many are not offered, and why
  * @var array<string,string>|null $fresh    a just-issued token's QR and links, shown once
  * @var array<string,mixed>|null $edit      the card being edited, if any
  * @var array                   $editFields its field rows
@@ -326,6 +327,9 @@ $badges = [
                     <?php endforeach; ?>
                 </select>
                 <small class="u-hint"><?php echo t('cards.f_widget_hint'); ?></small>
+                <?php if (($widgetsWithoutProfile ?? 0) > 0): ?>
+                    <small class="u-hint bc-note"><?php echo $e(sprintf(t('cards.f_widget_hidden'), (int) $widgetsWithoutProfile)); ?></small>
+                <?php endif; ?>
             </div>
             <div class="form-group">
                 <label><?php echo t('cards.f_calls_limit'); ?></label>
