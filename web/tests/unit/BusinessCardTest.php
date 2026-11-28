@@ -439,17 +439,90 @@ final class BusinessCardTest extends TestCase
         $this->assertSame('', (string) BusinessCardService::getCard($this->cardId)['pin_hash'], 'Removing it is its own checkbox.');
     }
 
-    /** The page is admin-only and the circuit breaker holds it there. */
-    public function testTheAdminPageCannotBeDelegated(): void
+    /**
+     * The page is delegable now, but only deliberately - and never by accident.
+     *
+     * It was admin-only until 1.75.90, when resellers and chosen roles were given their own
+     * sub-accounts. Out of the circuit breaker, access comes from a billing plan or from an
+     * explicit row on the Roles page, and with neither of those a role still gets nothing.
+     */
+    public function testTheAdminPageIsClosedUntilSomebodyOpensIt(): void
     {
-        $this->assertContains('business_cards', adminOnlyModuleKeys());
-        foreach (['read_only_admin', 'user', 'cc_agent', 'fax_user'] as $role) {
+        $this->assertNotContains(
+            'business_cards',
+            adminOnlyModuleKeys(),
+            'It has to be out of the breaker, or no plan could ever grant it.'
+        );
+        getDB()->exec("DELETE FROM sys_role_permissions WHERE module_key = 'business_cards'");
+        foreach (['user', 'cc_agent', 'fax_user'] as $role) {
             $this->assertFalse(
                 hasModulePermissionForRole('business_cards', 'access', $role),
-                "Issuing cards is an owner's decision, so {$role} must not reach the page."
+                "With no grant, {$role} must still get nothing."
             );
         }
         $this->assertTrue(hasModulePermissionForRole('business_cards', 'access', 'admin'));
+
+        // read_only_admin is the exception, and it is the documented one: hasPermission()
+        // lets a viewer VIEW any module that has no explicit row. Out of the breaker, that
+        // fallback applies here too - so a read-only admin can see the list, as they can see
+        // queues and IVRs. They still cannot issue a card, which is the part that matters:
+        // a card publishes a page, and publishing is an edit.
+        $this->assertTrue(hasModulePermissionForRole('business_cards', 'access', 'read_only_admin'));
+        foreach (['edit', 'delete'] as $action) {
+            $this->assertFalse(
+                hasModulePermissionForRole('business_cards', $action, 'read_only_admin'),
+                "A read-only admin must not be able to {$action} a card."
+            );
+        }
+    }
+
+    /**
+     * A billing plan must never be a way round the admin-only circuit breaker.
+     *
+     * hasModulePermission() consults the plan BEFORE the role path, so a plan feature named
+     * after an admin-only module would have granted it outright - handing a subscriber user
+     * management, and with it the ability to make themselves an administrator. Not reachable
+     * through the billing UI, whose feature list is fixed and holds nothing admin-only, so
+     * this guards the next person who adds one.
+     */
+    public function testAPlanCannotGrantAnAdminOnlyModule(): void
+    {
+        $db = getDB();
+        $db->prepare(
+            "INSERT INTO sys_users (username, password_hash, full_name, email, role, extension, extension_type, is_active)
+             VALUES ('zz_plan_user', '', 'Plan user', 'zzplan@example.com', 'user', '7009', 'sip', 1)
+             ON DUPLICATE KEY UPDATE role = 'user', is_active = 1"
+        )->execute();
+        $id = (int) $db->query("SELECT id FROM sys_users WHERE username = 'zz_plan_user'")->fetchColumn();
+        $_SESSION['user_id'] = $id;
+        $_SESSION['user_role'] = 'user';
+        BillingRoleBridge::resetCache();
+
+        // A plan that asks for everything, including what the breaker forbids.
+        $prop = (new ReflectionClass('BillingRoleBridge'))->getProperty('planFeatures');
+        $prop->setAccessible(true);
+        $cache = $prop->getValue();
+        $cache[$id] = array_merge(['web_widgets', 'business_cards'], adminOnlyModuleKeys());
+        $prop->setValue(null, $cache);
+
+        try {
+            foreach (['web_widgets', 'business_cards'] as $allowed) {
+                $this->assertTrue(
+                    hasModulePermission($allowed, 'access'),
+                    "A plan must still be able to grant {$allowed}."
+                );
+            }
+            foreach (adminOnlyModuleKeys() as $forbidden) {
+                $this->assertFalse(
+                    hasModulePermission($forbidden, 'access'),
+                    "No plan may grant {$forbidden}, whatever its feature list says."
+                );
+            }
+        } finally {
+            unset($_SESSION['user_id'], $_SESSION['user_role']);
+            BillingRoleBridge::resetCache();
+            $db->exec("DELETE FROM sys_users WHERE username = 'zz_plan_user'");
+        }
     }
 
     /**

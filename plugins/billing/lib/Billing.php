@@ -48,6 +48,14 @@ final class Billing
         'meetings' => ['feat_meetings', 'Video Meetings'],
         'boss_secretary' => ['feat_boss_secretary', 'Boss - Secretary'],
         'ring_groups' => ['feat_ring_groups', 'Ring Groups'],
+        // 1.75.90: a subscriber gets web widgets and business cards OF THEIR OWN. Both
+        // tables carry owner_extension and the core's BillingRoleBridge filters every list
+        // by it, so one subscriber never sees another's. A card publishes a page to the
+        // internet on a link nobody can guess, and a widget can place a call - which is why
+        // these are a plan feature an administrator grants deliberately, rather than
+        // something every plan carries.
+        'web_widgets' => ['feat_web_widgets', 'Website Call Widgets'],
+        'business_cards' => ['feat_business_cards', 'Business Cards'],
     ];
 
     /** @var bool|null */

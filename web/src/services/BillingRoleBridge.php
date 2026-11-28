@@ -116,6 +116,17 @@ class BillingRoleBridge
         if (($row['role'] ?? '') === 'read_only_admin' && ($action === 'edit' || $action === 'delete')) {
             return false;
         }
+        // The admin-only circuit breaker applies here too. hasModulePermission() consults
+        // this BEFORE the role path, so without this line a plan feature would be a way
+        // round the breaker entirely - and the breaker's whole claim is that no non-admin
+        // ever reaches these, whatever any page says. Not reachable today, because
+        // Billing::MODULE_FEATURES is a fixed list of seven safe modules and nothing admin
+        // -only is in it; this is here so that adding an eighth one day cannot quietly hand
+        // a plan subscriber user management, and with it the ability to make themselves an
+        // administrator (the escalation the 2026-08-21 audit found).
+        if (function_exists('adminOnlyModuleKeys') && in_array($module, adminOnlyModuleKeys(), true)) {
+            return false;
+        }
         return in_array($module, self::planFeaturesForUser((int) $row['id']), true);
     }
 

@@ -482,7 +482,7 @@ function billingRoleGrants(string $module_key, string $action): bool
  */
 function adminOnlyModuleKeys(): array
 {
-    return ['advanced_config', 'roles', 'system_users', 'firewall', 'fail2ban', 'mail_settings', 'system_update', 'backup', 'scheduled_tasks', 'certificates', 'privacy', 'plugins', 'api_keys', 'webhooks', 'external_dbs', 'google_integration', 'phones', 'web_widgets', 'file_storage', 'ai_models', 'ai_cloud', 'ai_apps', 'assistant', 'health', 'call_quality', 'custom_dialplan', 'asterisk_settings', 'business_cards'];
+    return ['advanced_config', 'roles', 'system_users', 'firewall', 'fail2ban', 'mail_settings', 'system_update', 'backup', 'scheduled_tasks', 'certificates', 'privacy', 'plugins', 'api_keys', 'webhooks', 'external_dbs', 'google_integration', 'phones', 'file_storage', 'ai_models', 'ai_cloud', 'ai_apps', 'assistant', 'health', 'call_quality', 'custom_dialplan', 'asterisk_settings'];
 }
 
 /**
@@ -543,9 +543,15 @@ function hasModulePermissionForRole($module_key, $action, string $role): bool {
     // 'ai_models': installs software as root and downloads models (disk, RAM, CPU).
     // 'ai_cloud': holds the API keys of paid cloud AI services.
     // 'ai_apps': an application's lookup URL is requested by the server itself.
-    // 'business_cards': a card can place calls through a widget and decides which contact
-    // details go out to a stranger, so issuing one is an owner's decision, not a delegable
-    // one. It is also the only feature here that publishes a page to the open internet.
+    // NOT here, deliberately: 'web_widgets' and 'business_cards'. They were admin-only until
+    // 1.75.90, when resellers and chosen roles were given their own sub-accounts. Everything
+    // in THIS list is undelegable by any route - role or billing plan - so leaving them in
+    // while asking a plan to grant them would have been a contradiction, and the plan path
+    // resolving it by going round the breaker is exactly the hole just closed in
+    // BillingRoleBridge::planGrantsModule(). What keeps them safe now is ownership rather
+    // than prohibition: every list is filtered by owner_extension and every mutation is
+    // checked against the stored row, so a plan user has widgets and cards of their own and
+    // can neither see nor touch anybody else's.
     // 'asterisk_settings' (2026-11-27, at the owner's request): this key covers PBX Settings,
     // Transports and the UI kit, and what it writes is the call path itself - PJSIP and RTP
     // settings, the TLS transport and the T.38 configuration. A role given 'edit' here could
