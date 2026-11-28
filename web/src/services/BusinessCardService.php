@@ -729,6 +729,73 @@ class BusinessCardService
     }
 
     /**
+     * What the log adds up to for one card, for reading at a glance.
+     *
+     * A raw list of hits answers "what happened" but not the two questions worth asking:
+     * is this card being used, and is it being used by more people than I gave it to? So
+     * the distinct addresses matter more than the view count - one card handed to one
+     * person, opened from eleven addresses, is a card that has been passed around or
+     * posted somewhere, and that is the moment to withdraw it.
+     *
+     * @return array{views:int, visitors:int, calls:int, refused:int, first:?string, last:?string}
+     */
+    public static function cardStats(int $id): array
+    {
+        $empty = ['views' => 0, 'visitors' => 0, 'calls' => 0, 'refused' => 0, 'first' => null, 'last' => null];
+        if (self::getCard($id) === null) {
+            return $empty;
+        }
+        $stmt = getDB()->prepare(
+            "SELECT
+                SUM(result = 'view')                              AS views,
+                COUNT(DISTINCT CASE WHEN result = 'view' THEN ip END) AS visitors,
+                SUM(result = 'call')                              AS calls,
+                SUM(result IN ('pin_failed', 'rate_pin', 'rate_ip', 'call_capped', 'view_cap')) AS refused,
+                MIN(CASE WHEN result = 'view' THEN created_at END) AS first_seen,
+                MAX(CASE WHEN result = 'view' THEN created_at END) AS last_seen
+             FROM pbx_business_card_views WHERE card_id = ?"
+        );
+        $stmt->execute([$id]);
+        $r = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($r)) {
+            return $empty;
+        }
+        return [
+            'views' => (int) ($r['views'] ?? 0),
+            'visitors' => (int) ($r['visitors'] ?? 0),
+            'calls' => (int) ($r['calls'] ?? 0),
+            'refused' => (int) ($r['refused'] ?? 0),
+            'first' => $r['first_seen'] ?? null,
+            'last' => $r['last_seen'] ?? null,
+        ];
+    }
+
+    /**
+     * Where a card has been opened from, busiest first.
+     *
+     * The addresses are the useful part of the log: a card given to one person that is
+     * being opened from several is the signal to withdraw it, and this is what shows that
+     * without reading a hundred rows.
+     *
+     * @return list<array{ip:string, opens:int, last:string}>
+     */
+    public static function cardVisitors(int $id, int $limit = 10): array
+    {
+        if (self::getCard($id) === null) {
+            return [];
+        }
+        $limit = max(1, min(50, $limit));
+        $stmt = getDB()->prepare(
+            "SELECT ip, COUNT(*) AS opens, MAX(created_at) AS last
+               FROM pbx_business_card_views
+              WHERE card_id = ? AND result = 'view' AND ip <> ''
+              GROUP BY ip ORDER BY opens DESC, last DESC LIMIT {$limit}"
+        );
+        $stmt->execute([$id]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    /**
      * Creates a card and returns [id, token]. The token is returned ONCE and never again:
      * only its hash is stored, so the admin page has to show the QR and the link there and
      * then. Losing it means re-issuing, which is the right trade - it also means a stolen

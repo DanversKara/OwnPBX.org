@@ -46,3 +46,21 @@
 
 /* A second hint under a field, on its own line. */
 .bc-note:not(#u):not(#u) { display: block; margin-top: 4px; }
+
+/* The view log's summary row. */
+.bc-stats:not(#u):not(#u) {
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 16px 0;
+}
+.bc-stat:not(#u):not(#u) {
+    flex: 1 1 110px; padding: 12px 14px; border-radius: 10px;
+    background: var(--surface-2, rgba(127, 142, 170, .10));
+}
+.bc-stat-n:not(#u):not(#u) { display: block; font-size: 22px; font-weight: 600; line-height: 1.1; }
+.bc-stat-sm:not(#u):not(#u) { font-size: 13px; font-weight: 500; }
+.bc-stat-l:not(#u):not(#u) { display: block; margin-top: 2px; font-size: 12px; opacity: .7; }
+/* One card, more than one address: the number worth noticing. */
+.bc-stat-warn:not(#u):not(#u) { background: rgba(234, 179, 8, .16); }
+.bc-visitor:not(#u):not(#u) {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 7px 0; border-bottom: 1px solid var(--border, rgba(127, 142, 170, .22));
+}

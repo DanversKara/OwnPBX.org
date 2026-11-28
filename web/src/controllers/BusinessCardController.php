@@ -100,6 +100,9 @@ class BusinessCardController extends BaseController
             'editFields' => isset($_GET['edit']) ? BusinessCardService::cardFields((int) $_GET['edit']) : [],
             'viewLogFor' => $viewLogFor,
             'viewLog' => $viewLogFor > 0 ? BusinessCardService::cardViews($viewLogFor) : [],
+            'viewStats' => $viewLogFor > 0 ? BusinessCardService::cardStats($viewLogFor) : null,
+            'viewVisitors' => $viewLogFor > 0 ? BusinessCardService::cardVisitors($viewLogFor) : [],
+            'viewCard' => $viewLogFor > 0 ? BusinessCardService::getCard($viewLogFor) : null,
             'kinds' => BusinessCardService::KINDS,
         ], ['title' => t('cards.title')] + $notices);
     }

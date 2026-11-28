@@ -753,4 +753,49 @@ final class BusinessCardTest extends TestCase
         $this->assertStringNotContainsString("\r\nURL:http://evil.example", $vcf);
         $this->assertStringContainsString('\\n', $vcf, 'The line breaks survive as escaped text inside the value.');
     }
+
+    // --------------------------------------------------------------- reading the log
+
+    /**
+     * The distinct-address count is the number the summary exists for.
+     *
+     * One card goes to one person. Opened from several addresses, it has been forwarded or
+     * posted somewhere - and that is the moment to withdraw it. A raw list of hits buries
+     * that; a count of addresses states it.
+     */
+    public function testTheSummaryCountsAddressesNotJustOpens(): void
+    {
+        foreach (['198.51.100.1', '198.51.100.1', '198.51.100.1', '198.51.100.2', '198.51.100.3'] as $ip) {
+            BusinessCardService::logView($this->cardId, 'view', $ip, 'ua', '');
+        }
+        BusinessCardService::logView($this->cardId, 'call', '198.51.100.1', 'ua', '');
+        BusinessCardService::logView($this->cardId, 'pin_failed', '198.51.100.9', 'ua', '');
+
+        $s = BusinessCardService::cardStats($this->cardId);
+        $this->assertSame(5, $s['views'], 'Five opens...');
+        $this->assertSame(3, $s['visitors'], '...from three addresses.');
+        $this->assertSame(1, $s['calls']);
+        $this->assertSame(1, $s['refused']);
+        $this->assertNotNull($s['last']);
+
+        $busiest = BusinessCardService::cardVisitors($this->cardId);
+        $this->assertSame('198.51.100.1', $busiest[0]['ip'], 'Busiest address first.');
+        $this->assertSame(3, (int) $busiest[0]['opens']);
+    }
+
+    /** A card that is not the viewer's gives up no statistics either. */
+    public function testTheSummaryIsScopedLikeEverythingElse(): void
+    {
+        $theirs = $this->cardOwnedBy('7002', 'phpunit tenant b');
+        BusinessCardService::logView($theirs, 'view', '198.51.100.1', 'ua', '');
+        try {
+            $this->asPlanUser('7001');
+            $this->assertSame(0, BusinessCardService::cardStats($theirs)['views']);
+            $this->assertSame([], BusinessCardService::cardVisitors($theirs));
+        } finally {
+            unset($_SESSION['user_id'], $_SESSION['user_role']);
+            BillingRoleBridge::resetCache();
+            getDB()->exec("DELETE FROM sys_users WHERE username LIKE 'zz_tenant_%'");
+        }
+    }
 }

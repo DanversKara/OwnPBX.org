@@ -10,6 +10,9 @@
  * @var array                   $editFields its field rows
  * @var int                     $viewLogFor card id whose log is open
  * @var array                   $viewLog    that log
+ * @var array<string,mixed>|null $viewStats  what it adds up to
+ * @var array                   $viewVisitors where it has been opened from
+ * @var array<string,mixed>|null $viewCard   the card the log belongs to
  * @var list<string>            $kinds      field kinds
  */
 $canEdit = hasModulePermission('business_cards', 'edit');
@@ -390,7 +393,41 @@ $badges = [
 <?php /* ---------------------------------------------------------------- the view log */ ?>
 <?php if ($viewLogFor > 0): ?>
 <div class="card u-mt-16">
-    <div class="card-header"><h3 class="u-m-0"><i class="fas fa-list"></i> <?php echo t('cards.log_title'); ?></h3></div>
+    <div class="card-header"><h3 class="u-m-0"><i class="fas fa-list"></i>
+        <?php echo $e(sprintf(t('cards.log_title_for'), (string) ($viewCard['label'] ?? ''))); ?></h3></div>
+
+    <?php if ($viewStats !== null): ?>
+    <div class="bc-stats">
+        <div class="bc-stat"><span class="bc-stat-n"><?php echo (int) $viewStats['views']; ?></span>
+            <span class="bc-stat-l"><?php echo t('cards.stat_opens'); ?></span></div>
+        <?php /* The number that matters: one card given to one person, opened from several
+                 addresses, has been passed on or posted somewhere. */ ?>
+        <div class="bc-stat<?php echo (int) $viewStats['visitors'] > 1 ? ' bc-stat-warn' : ''; ?>">
+            <span class="bc-stat-n"><?php echo (int) $viewStats['visitors']; ?></span>
+            <span class="bc-stat-l"><?php echo t('cards.stat_visitors'); ?></span></div>
+        <div class="bc-stat"><span class="bc-stat-n"><?php echo (int) $viewStats['calls']; ?></span>
+            <span class="bc-stat-l"><?php echo t('cards.stat_calls'); ?></span></div>
+        <div class="bc-stat"><span class="bc-stat-n"><?php echo (int) $viewStats['refused']; ?></span>
+            <span class="bc-stat-l"><?php echo t('cards.stat_refused'); ?></span></div>
+        <div class="bc-stat"><span class="bc-stat-n bc-stat-sm"><?php echo $e($viewStats['last'] ?? '—'); ?></span>
+            <span class="bc-stat-l"><?php echo t('cards.stat_last'); ?></span></div>
+    </div>
+    <?php if ((int) $viewStats['visitors'] > 1): ?>
+        <p class="alert alert-warning u-m-16"><?php echo $e(sprintf(t('cards.stat_shared'), (int) $viewStats['visitors'])); ?></p>
+    <?php endif; ?>
+    <?php endif; ?>
+
+    <?php if ($viewVisitors !== []): ?>
+    <div class="u-p-16">
+        <h4 class="u-mt-0"><?php echo t('cards.stat_where'); ?></h4>
+        <?php foreach ($viewVisitors as $v): ?>
+            <div class="bc-visitor">
+                <code><?php echo $e($v['ip']); ?></code>
+                <span class="u-hint"><?php echo (int) $v['opens']; ?> &times; · <?php echo $e($v['last']); ?></span>
+            </div>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
     <?php echo uiTableOpen([
         t('cards.log_when'), t('cards.log_result'), t('cards.log_ip'), t('cards.log_ua'),
     ]); ?>
