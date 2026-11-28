@@ -6,6 +6,7 @@
  * @var array                   $widgets    widgets a card can call through
  * @var int                     $widgetsWithoutProfile  how many are not offered, and why
  * @var array<string,string>|null $fresh    a just-issued token's QR and links, shown once
+ * @var array                   $batchSheet a batch's QRs and links, shown once
  * @var array<string,mixed>|null $edit      the card being edited, if any
  * @var array                   $editFields its field rows
  * @var int                     $viewLogFor card id whose log is open
@@ -71,6 +72,27 @@ $badges = [
                     <p class="u-hint u-fs-12"><?php echo t('cards.fresh_nfc_pin'); ?></p>
                 <?php endif; ?>
             </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <?php /* The batch's tokens exist for this one render and nowhere else. */ ?>
+    <?php if (($batchSheet ?? []) !== []): ?>
+    <div class="alert alert-success u-mb-16 bc-sheet-wrap">
+        <h4 class="u-mt-0"><i class="fas fa-print"></i> <?php echo $e(sprintf(t('cards.batch_title'), count($batchSheet))); ?></h4>
+        <p class="u-mb-12"><strong><?php echo t('cards.batch_warning'); ?></strong></p>
+        <button type="button" class="btn btn-primary btn-sm u-mb-16" onclick="window.print()">
+            <i class="fas fa-print"></i> <?php echo t('cards.batch_print'); ?></button>
+        <div class="bc-sheet">
+            <?php foreach ($batchSheet as $b): ?>
+                <div class="bc-sheet-item">
+                    <?php if ($b['qr'] !== ''): ?>
+                        <img src="<?php echo $e($b['qr']); ?>" alt="" class="bc-sheet-qr">
+                    <?php endif; ?>
+                    <div class="bc-sheet-label"><?php echo $e($b['label']); ?></div>
+                    <div class="bc-sheet-url"><?php echo $e($b['url']); ?></div>
+                </div>
+            <?php endforeach; ?>
         </div>
     </div>
     <?php endif; ?>
@@ -381,8 +403,21 @@ $badges = [
             </div>
         </div>
 
+        <?php /* Only when making new cards: a batch edits nothing. */ ?>
+        <?php if ((int) ($edit['id'] ?? 0) === 0): ?>
+        <h4><?php echo t('cards.batch_heading'); ?></h4>
+        <p class="u-hint u-fs-12"><?php echo $e(sprintf(t('cards.batch_hint'), BusinessCardService::BATCH_MAX)); ?></p>
+        <div class="form-group">
+            <textarea name="batch_labels" rows="4" class="form-control"
+                      placeholder="<?php echo $e(t('cards.batch_placeholder')); ?>"></textarea>
+        </div>
+        <?php endif; ?>
+
         <div class="u-flex-gap u-mt-16">
             <button type="submit" name="save_card" value="1" class="btn btn-primary"><i class="fas fa-save"></i> <?php echo t('common.save'); ?></button>
+            <?php if ((int) ($edit['id'] ?? 0) === 0): ?>
+                <button type="submit" name="save_batch" value="1" class="btn btn-secondary"><i class="fas fa-layer-group"></i> <?php echo t('cards.batch_button'); ?></button>
+            <?php endif; ?>
             <a href="/business-cards" class="btn btn-secondary"><?php echo t('common.cancel'); ?></a>
         </div>
     </form>

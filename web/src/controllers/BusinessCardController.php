@@ -27,6 +27,8 @@ class BusinessCardController extends BaseController
 
         // A freshly issued token lives for one render and is never stored anywhere but here.
         $fresh = null;
+        /** @var list<array{id:int,label:string,token:string}> $batch */
+        $batch = [];
 
         $notices = static::handlePost([
             'save_card' => function () use (&$fresh, $csrf) {
@@ -43,6 +45,16 @@ class BusinessCardController extends BaseController
                     // After the row exists, so a new card's pictures are named with its id.
                     BusinessCardService::applyImageUploads($id, $_POST);
                     return t('cards.saved');
+                });
+            },
+            'save_batch' => function () use (&$batch, $csrf) {
+                return PBXHelper::handleAction($csrf, function () use (&$batch) {
+                    $labels = preg_split('/\r\n|\r|\n/', (string) ($_POST['batch_labels'] ?? '')) ?: [];
+                    $made = BusinessCardService::createBatch($_POST, $labels, self::postedFields());
+                    // Held for this one render: the tokens are not stored in readable form
+                    // and there is no second chance to show them.
+                    $batch = $made;
+                    return sprintf(t('cards.batch_made'), count($made));
                 });
             },
             'revoke_card' => fn() => PBXHelper::handleAction($csrf, function () {
@@ -78,6 +90,17 @@ class BusinessCardController extends BaseController
             ];
         }
 
+        // The batch, turned into what a printer needs: a QR and a link per card.
+        $batchSheet = [];
+        foreach ($batch as $b) {
+            $url = BusinessCardService::cardUrl($b['token']);
+            $batchSheet[] = [
+                'label' => $b['label'],
+                'url' => $url,
+                'qr' => BusinessCardService::renderQr($url),
+            ];
+        }
+
         $viewLogFor = (int) ($_GET['log'] ?? 0);
 
         $allWidgets = WebWidgetService::listWidgets(BillingRoleBridge::listOwnerExtension());
@@ -96,6 +119,7 @@ class BusinessCardController extends BaseController
             // leaving a short list looking like a bug - which is exactly how it looked.
             'widgetsWithoutProfile' => count($allWidgets) - count($profileWidgets),
             'fresh' => $freshView,
+            'batchSheet' => $batchSheet,
             'edit' => isset($_GET['edit']) ? BusinessCardService::getCard((int) $_GET['edit']) : null,
             'editFields' => isset($_GET['edit']) ? BusinessCardService::cardFields((int) $_GET['edit']) : [],
             'viewLogFor' => $viewLogFor,

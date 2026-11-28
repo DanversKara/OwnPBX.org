@@ -825,6 +825,64 @@ class BusinessCardService
         return ['id' => (int) getDB()->lastInsertId(), 'token' => $token];
     }
 
+    /**
+     * Issues several cards at once from one template, and hands back their tokens.
+     *
+     * The tokens exist in readable form for exactly this one return value - only hashes are
+     * stored - so the caller must print or show them now. That is the whole reason this
+     * exists: making thirty cards one at a time means thirty chances to close the page
+     * before saving the QR, and a lost token cannot be recovered, only re-issued.
+     *
+     * $labels is one line per card, which is what makes them worth having separately - the
+     * label is how you know later which card to withdraw. Blank lines are skipped, so a
+     * pasted list with a trailing newline does not produce a nameless card.
+     *
+     * Each card gets its own fields copied from the template, because a card's lines live
+     * in their own table and a card with none would be an empty page.
+     *
+     * @param  list<string> $labels
+     * @return list<array{id:int, label:string, token:string}>
+     */
+    public static function createBatch(array $data, array $labels, array $fields = []): array
+    {
+        $clean = [];
+        foreach ($labels as $label) {
+            $label = trim($label);
+            if ($label !== '') {
+                $clean[] = mb_substr($label, 0, 120);
+            }
+        }
+        if ($clean === []) {
+            throw new \Exception(t('cards.err_batch_empty'));
+        }
+        if (count($clean) > self::BATCH_MAX) {
+            throw new \Exception(sprintf(t('cards.err_batch_max'), self::BATCH_MAX));
+        }
+
+        $made = [];
+        $db = getDB();
+        $db->beginTransaction();
+        try {
+            foreach ($clean as $label) {
+                $card = self::createCard(array_merge($data, ['label' => $label]));
+                if ($fields !== []) {
+                    self::saveFields($card['id'], $fields);
+                }
+                $made[] = ['id' => $card['id'], 'label' => $label, 'token' => $card['token']];
+            }
+            $db->commit();
+        } catch (\Throwable $e) {
+            // All or nothing. A half-finished batch leaves cards whose tokens were never
+            // shown - unusable, and indistinguishable from the ones that worked.
+            $db->rollBack();
+            throw $e;
+        }
+        return $made;
+    }
+
+    /** The most cards one batch may issue. */
+    public const BATCH_MAX = 100;
+
     public static function updateCard(int $id, array $data): void
     {
         if (self::getCard($id) === null) {

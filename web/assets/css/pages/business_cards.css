@@ -64,3 +64,29 @@
     display: flex; justify-content: space-between; gap: 12px;
     padding: 7px 0; border-bottom: 1px solid var(--border, rgba(127, 142, 170, .22));
 }
+
+/* The printable sheet of a batch's QR codes. */
+.bc-sheet:not(#u):not(#u) {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px;
+}
+.bc-sheet-item:not(#u):not(#u) {
+    background: #fff; color: #111; border: 1px solid #d8e0ee; border-radius: 10px;
+    padding: 12px; text-align: center; break-inside: avoid;
+}
+.bc-sheet-qr:not(#u):not(#u) { width: 100%; max-width: 140px; height: auto; display: block; margin: 0 auto 8px; }
+.bc-sheet-label:not(#u):not(#u) { font-weight: 600; font-size: 13px; word-break: break-word; }
+.bc-sheet-url:not(#u):not(#u) { font-size: 9px; color: #5c6b8a; word-break: break-all; margin-top: 3px; }
+
+/* Printing: the sheet and nothing else. Someone printing this page wants the codes to cut
+   up, not the sidebar, the forms or the card list - and a wasted page of chrome is how a
+   feature like this gets used once. */
+@media print {
+    body * { visibility: hidden !important; }
+    .bc-sheet-wrap, .bc-sheet-wrap * { visibility: visible !important; }
+    .bc-sheet-wrap {
+        position: absolute !important; inset: 0 auto auto 0; width: 100%;
+        background: #fff !important; color: #000 !important; border: 0 !important; padding: 0 !important;
+    }
+    .bc-sheet-wrap .btn, .bc-sheet-wrap h4, .bc-sheet-wrap p { display: none !important; }
+    .bc-sheet:not(#u):not(#u) { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+}

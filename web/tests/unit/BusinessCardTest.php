@@ -798,4 +798,78 @@ final class BusinessCardTest extends TestCase
             getDB()->exec("DELETE FROM sys_users WHERE username LIKE 'zz_tenant_%'");
         }
     }
+
+    // --------------------------------------------------------------- issuing a batch
+
+    /** A batch gives every card its own token, and copies the template to all of them. */
+    public function testABatchIssuesSeparateCardsFromOneTemplate(): void
+    {
+        $made = BusinessCardService::createBatch(
+            ['display_name' => 'Kara', 'is_active' => '1', 'call_enabled' => '1'],
+            ['phpunit batch A', '', '  phpunit batch B  ', "\t", 'phpunit batch C'],
+            [['kind' => 'email', 'label' => 'Email', 'value' => 'kara@example.com']]
+        );
+
+        $this->assertCount(3, $made, 'Blank and whitespace-only lines make no card.');
+        $this->assertSame('phpunit batch B', $made[1]['label'], 'Labels are trimmed.');
+
+        $tokens = array_column($made, 'token');
+        $this->assertCount(3, array_unique($tokens), 'Every card gets its own token.');
+        foreach ($tokens as $t) {
+            $this->assertMatchesRegularExpression('/^[a-f0-9]{32}$/', $t);
+        }
+        // Each one really opens, and carries the template's lines.
+        $res = BusinessCardService::publicCard($tokens[0], '', '203.0.113.90', 'phpunit', '');
+        $this->assertIsArray($res);
+        $this->assertArrayHasKey('card', $res);
+        $this->assertCount(1, BusinessCardService::cardFields($made[0]['id']));
+    }
+
+    public function testABatchRefusesNothingAndTooMuch(): void
+    {
+        foreach ([[], ['', '   ', "\t"]] as $labels) {
+            $refused = false;
+            try {
+                BusinessCardService::createBatch(['is_active' => '1'], $labels, []);
+            } catch (\Throwable $e) {
+                $refused = true;
+            }
+            $this->assertTrue($refused, 'A batch with no usable names must be refused.');
+        }
+
+        $this->expectException(\Exception::class);
+        BusinessCardService::createBatch(
+            ['is_active' => '1'],
+            array_fill(0, BusinessCardService::BATCH_MAX + 1, 'phpunit batch too many'),
+            []
+        );
+    }
+
+    /**
+     * A batch is all or nothing.
+     *
+     * The tokens are returned once and never stored, so a half-finished batch leaves cards
+     * whose link nobody ever saw - unusable, and indistinguishable in the list from the
+     * ones that worked.
+     */
+    public function testAFailedBatchLeavesNothingBehind(): void
+    {
+        $before = (int) getDB()->query('SELECT COUNT(*) FROM pbx_business_cards')->fetchColumn();
+        $refused = false;
+        try {
+            BusinessCardService::createBatch(
+                ['is_active' => '1'],
+                ['phpunit batch X', 'phpunit batch Y'],
+                [['kind' => 'link', 'label' => 'Evil', 'value' => 'javascript:alert(1)']]
+            );
+        } catch (\Throwable $e) {
+            $refused = true;
+        }
+        $this->assertTrue($refused);
+        $this->assertSame(
+            $before,
+            (int) getDB()->query('SELECT COUNT(*) FROM pbx_business_cards')->fetchColumn(),
+            'A batch that failed part way must roll back completely.'
+        );
+    }
 }
