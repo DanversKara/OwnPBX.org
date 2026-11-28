@@ -90,3 +90,6 @@
     .bc-sheet-wrap .btn, .bc-sheet-wrap h4, .bc-sheet-wrap p { display: none !important; }
     .bc-sheet:not(#u):not(#u) { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 }
+
+/* An alert sitting inside a card body, which needs its own margin. */
+.bc-inset:not(#u):not(#u) { margin: 16px; }

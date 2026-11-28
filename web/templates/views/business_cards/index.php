@@ -448,7 +448,7 @@ $badges = [
             <span class="bc-stat-l"><?php echo t('cards.stat_last'); ?></span></div>
     </div>
     <?php if ((int) $viewStats['visitors'] > 1): ?>
-        <p class="alert alert-warning u-m-16"><?php echo $e(sprintf(t('cards.stat_shared'), (int) $viewStats['visitors'])); ?></p>
+        <p class="alert alert-warning bc-inset"><?php echo $e(sprintf(t('cards.stat_shared'), (int) $viewStats['visitors'])); ?></p>
     <?php endif; ?>
     <?php endif; ?>
 
