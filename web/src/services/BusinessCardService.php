@@ -846,6 +846,24 @@ class BusinessCardService
     }
 
     /**
+     * May this card call through that widget? It must exist, offer a profile, and be the
+     * viewer's - or belong to the system, which only an admin's cards ever do.
+     */
+    private static function widgetUsable(int $widgetId): bool
+    {
+        $stmt = getDB()->prepare('SELECT owner_extension, profile_enabled FROM pbx_web_widgets WHERE id = ?');
+        $stmt->execute([$widgetId]);
+        $w = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($w) || (int) $w['profile_enabled'] !== 1) {
+            return false;
+        }
+        if (!class_exists('BillingRoleBridge')) {
+            return true;
+        }
+        return BillingRoleBridge::mayTouchOwner($w['owner_extension'] ?? null);
+    }
+
+    /**
      * The card columns, cleaned. Only these keys ever reach a statement, so a form that
      * grows an extra input cannot write a column nobody intended it to.
      *
@@ -869,7 +887,15 @@ class BusinessCardService
         if ($expires !== '' && strtotime($expires) === false) {
             throw new \Exception(t('cards.err_expires'));
         }
+        // The editor only lists widgets the viewer owns with a profile turned on - but the
+        // list is a convenience, not the check. A posted id is checked here, because a card
+        // calls THROUGH a widget: accepting another account's id would let one subscriber
+        // publish a page that dials into somebody else's PBX, and count the calls against
+        // their limits.
         $widgetId = (int) ($d['widget_id'] ?? 0);
+        if ($widgetId > 0 && !self::widgetUsable($widgetId)) {
+            throw new \Exception(t('cards.err_widget'));
+        }
 
         $row = [
             'label' => substr($label, 0, 120),

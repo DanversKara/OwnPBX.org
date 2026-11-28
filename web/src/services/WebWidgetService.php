@@ -211,6 +211,31 @@ class WebWidgetService
 
         $callEnabled = !empty($d['call_enabled']) ? 1 : 0;
         $callbackEnabled = !empty($d['callback_enabled']) ? 1 : 0;
+
+        // Everything below this line is about one thing: a widget used to be an admin-only
+        // object, and since 1.75.90 a billing plan can hand them to a subscriber. An admin
+        // reaching the PSTN through their own trunks is ordinary; a reseller's customer
+        // doing it on the HOST's trunks is toll fraud with a web page attached.
+        //
+        // So a subscriber's widget may ring things inside the PBX that belong to them, and
+        // may not reach an outside line at all:
+        //   - dest_type 'external' dials a number of the creator's choosing;
+        //   - call-back has the PBX dial a number the VISITOR types.
+        // Both go out over a trunk somebody else pays for. The daily cap above is not an
+        // answer, because the creator picks it.
+        //
+        // An administrator is unaffected: isBillingScoped() is false for them.
+        if (class_exists('BillingRoleBridge') && BillingRoleBridge::isBillingScoped()) {
+            if ($destType === 'external') {
+                throw new \Exception(t('web_widgets.err_external_not_allowed'));
+            }
+            if ($callbackEnabled) {
+                throw new \Exception(t('web_widgets.err_callback_not_allowed'));
+            }
+            if (!self::destinationIsOwned($destType, $destId)) {
+                throw new \Exception(t('web_widgets.err_dest_not_yours'));
+            }
+        }
         if (!$callEnabled && !$callbackEnabled) {
             throw new \Exception(t('web_widgets.err_no_feature'));
         }
@@ -800,6 +825,52 @@ class WebWidgetService
             return '';
         }
         return $host;
+    }
+
+    /**
+     * May a plan subscriber point a widget at this destination?
+     *
+     * Their own extension, or a row in one of the owned tables that carries their
+     * owner_extension. Anything else - another tenant's queue, the main IVR, a colleague's
+     * extension - is somebody else's, and a widget is a public web page: pointing one at a
+     * destination you do not own is a way to make a stranger's call ring on somebody else's
+     * phone, from a page you control.
+     *
+     * Deliberately conservative. A subscriber who wants their widget to ring a shared queue
+     * can be given one by an administrator, whose widgets have no such restriction. The
+     * opposite mistake - permitting it and discovering why later - is the expensive one.
+     */
+    private static function destinationIsOwned(string $type, string $id): bool
+    {
+        if (!class_exists('BillingRoleBridge')) {
+            return false;
+        }
+        $mine = (string) (BillingRoleBridge::listOwnerExtension() ?? '');
+        if ($mine === '') {
+            return false;   // a plan user with no extension owns nothing
+        }
+        if ($type === 'extension') {
+            return $id === $mine;
+        }
+        $table = [
+            'ring_group' => 'pbx_ring_groups',
+            'queue' => 'pbx_queues',
+            'ivr' => 'pbx_ivrs',
+            'time_condition' => 'pbx_time_conditions',
+        ][$type] ?? '';
+        if ($table === '') {
+            return false;
+        }
+        try {
+            // The table name comes from the map above, never from input; the id is bound.
+            $stmt = getDB()->prepare("SELECT owner_extension FROM {$table} WHERE id = ?");
+            $stmt->execute([(int) $id]);
+            $owner = $stmt->fetchColumn();
+            return $owner !== false && (string) $owner === $mine;
+        } catch (\Throwable $e) {
+            // A table without the column, or any other surprise, answers "not yours".
+            return false;
+        }
     }
 
     private static function destinationExists(string $type, string $id): bool
