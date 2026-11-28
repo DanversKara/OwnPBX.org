@@ -639,6 +639,24 @@ class BusinessCardService
      * card, and a string for one account's. An empty string matches nothing on purpose - a
      * plan user with no extension gets an empty list rather than everyone's cards.
      */
+    /** How many cards this viewer can see - the number on the tab. Scoped as allCards() is. */
+    public static function countCards(?string $owner = null): int
+    {
+        $sql = 'SELECT COUNT(*) FROM pbx_business_cards';
+        $args = [];
+        if ($owner !== null) {
+            $sql .= ' WHERE owner_extension = ?';
+            $args = [$owner];
+        }
+        try {
+            $stmt = getDB()->prepare($sql);
+            $stmt->execute($args);
+            return (int) $stmt->fetchColumn();
+        } catch (\Throwable $e) {
+            return 0;   // a tab badge is not worth a 500
+        }
+    }
+
     public static function allCards(?string $owner = null): array
     {
         $where = '';

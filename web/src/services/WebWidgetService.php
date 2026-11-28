@@ -105,6 +105,30 @@ class WebWidgetService
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
     }
 
+    /**
+     * How many widgets this viewer can see - the number on the tab.
+     *
+     * Scoped exactly as listWidgets() is, so the badge and the list below it cannot disagree.
+     * A count that cannot be taken answers nothing rather than failing the page: a tab badge
+     * is not worth a 500.
+     */
+    public static function countWidgets(?string $owner = null): int
+    {
+        $sql = 'SELECT COUNT(*) FROM pbx_web_widgets';
+        $args = [];
+        if ($owner !== null) {
+            $sql .= ' WHERE owner_extension = ?';
+            $args = [$owner];
+        }
+        try {
+            $stmt = getDB()->prepare($sql);
+            $stmt->execute($args);
+            return (int) $stmt->fetchColumn();
+        } catch (\Throwable $e) {
+            return 0;
+        }
+    }
+
     public static function getWidget(int $id): ?array
     {
         $stmt = getDB()->prepare('SELECT * FROM pbx_web_widgets WHERE id = ?');
@@ -828,6 +852,65 @@ class WebWidgetService
     }
 
     /**
+     * The destination options a plan subscriber may choose from, keyed by destination type.
+     *
+     * The widget page normally fills its destination dropdown from /api/destinations.php,
+     * which lists every destination on the box and is gated behind view permission on the
+     * inbound route / IVR / time condition / ring group modules. A plan subscriber holds
+     * none of those: the endpoint answers 403, the dropdown stays empty, and the form cannot
+     * be completed at all. Their options are therefore rendered with the page, from here.
+     *
+     * Built by taking each module's own option list - so the labels read the same as they do
+     * everywhere else in the portal - and keeping only what destinationIsOwned() would accept
+     * on save. The two cannot drift, because the second is the one that decides: a row listed
+     * here and refused on save would be a bug, and a row refused here cannot be chosen.
+     *
+     * One ownership query per candidate row, which is the price of asking the authoritative
+     * check rather than restating its SQL here. The lists are small and this runs once per
+     * page load for plan users only; if that ever stops being true, batch it by table rather
+     * than reimplementing the ownership rule.
+     *
+     * @return array<string, list<array{id: string, name: string}>>
+     */
+    public static function ownedDestinationOptions(): array
+    {
+        if (!class_exists('BillingRoleBridge') || !BillingRoleBridge::isBillingScoped()) {
+            return [];
+        }
+        if (!class_exists('PBX\Destinations\DestinationRegistry')) {
+            $registry = dirname(__DIR__, 2) . '/modules/destinations/DestinationRegistry.php';
+            if (!is_file($registry)) {
+                return [];
+            }
+            require_once $registry;
+        }
+        $out = [];
+        foreach (\PBX\Destinations\DestinationRegistry::getModuleList() as $mod) {
+            $key = (string) ($mod['key'] ?? '');
+            if ($key === '') {
+                continue;
+            }
+            try {
+                $options = \PBX\Destinations\DestinationRegistry::getOptionsFor($key);
+            } catch (\Throwable $e) {
+                continue;   // a module that cannot list its own rows contributes none
+            }
+            $kept = [];
+            foreach ($options as $opt) {
+                $id = (string) ($opt['id'] ?? '');
+                if ($id === '' || !self::destinationIsOwned($key, $id)) {
+                    continue;
+                }
+                $kept[] = ['id' => $id, 'name' => (string) ($opt['name'] ?? $id)];
+            }
+            if ($kept !== []) {
+                $out[$key] = $kept;
+            }
+        }
+        return $out;
+    }
+
+    /**
      * May a plan subscriber point a widget at this destination?
      *
      * Their own extension, or a row in one of the owned tables that carries their
@@ -852,19 +935,26 @@ class WebWidgetService
         if ($type === 'extension') {
             return $id === $mine;
         }
-        $table = [
-            'ring_group' => 'pbx_ring_groups',
-            'queue' => 'pbx_queues',
-            'ivr' => 'pbx_ivrs',
-            'time_condition' => 'pbx_time_conditions',
-        ][$type] ?? '';
+        /*
+         * Table and the column the destination's own id refers to. Most modules hand out the
+         * numeric primary key, but QueueModule hands out queue_name - so looking a queue up by
+         * id would cast "support" to 0, match nothing, and refuse a queue the subscriber really
+         * does own. The column is named here rather than assumed.
+         */
+        [$table, $column] = [
+            'ring_group' => ['pbx_ring_groups', 'id'],
+            'queue' => ['pbx_queues', 'queue_name'],
+            'ivr' => ['pbx_ivrs', 'id'],
+            'time_condition' => ['pbx_time_conditions', 'id'],
+            'conference' => ['pbx_conferences', 'id'],
+        ][$type] ?? ['', ''];
         if ($table === '') {
             return false;
         }
         try {
-            // The table name comes from the map above, never from input; the id is bound.
-            $stmt = getDB()->prepare("SELECT owner_extension FROM {$table} WHERE id = ?");
-            $stmt->execute([(int) $id]);
+            // Table and column come from the map above, never from input; the id is bound.
+            $stmt = getDB()->prepare("SELECT owner_extension FROM {$table} WHERE {$column} = ?");
+            $stmt->execute([$column === 'id' ? (int) $id : $id]);
             $owner = $stmt->fetchColumn();
             return $owner !== false && (string) $owner === $mine;
         } catch (\Throwable $e) {

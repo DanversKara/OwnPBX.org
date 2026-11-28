@@ -80,20 +80,66 @@ function openEditWidgetModal(w) {
     UIHelper.openOverlayModal('widgetModal');
 }
 
-/** Shows the fields the chosen destination and the call-back need. */
+/**
+ * Shows the fields the chosen destination and the call-back need.
+ *
+ * Every lookup here is allowed to come back empty: the form a plan subscriber is served
+ * leaves out the controls their plan cannot use (an outside line, a call-back), so the
+ * external number, its warning and the call-back box are simply not on their page. Reading
+ * .checked or .style off a missing element would throw and take the rest of this function
+ * with it - including the destination dropdown, which would then never fill.
+ */
 function onWidgetDestTypeChange(selectedId) {
-    const type = document.getElementById('widget_dest_type').value;
+    const show = (id, on) => { const el = document.getElementById(id); if (el) { el.style.display = on ? '' : 'none'; } };
+    const typeEl = document.getElementById('widget_dest_type');
+    if (!typeEl) { return; }
+    const type = typeEl.value;
     const external = type === 'external';
-    const callback = document.getElementById('widget_callback_enabled').checked;
-    document.getElementById('widget_dest_id_group').style.display = external ? 'none' : '';
-    document.getElementById('widget_external_group').style.display = external ? '' : 'none';
-    document.getElementById('widget_external_warning').style.display = (external || callback) ? '' : 'none';
-    document.getElementById('widget_callback_group').style.display = callback ? '' : 'none';
-    document.getElementById('widget_route_group').style.display = (external || callback) ? '' : 'none';
+    const callbackEl = document.getElementById('widget_callback_enabled');
+    const callback = !!(callbackEl && callbackEl.checked);
+    show('widget_dest_id_group', !external);
+    show('widget_external_group', external);
+    show('widget_external_warning', external || callback);
+    show('widget_callback_group', callback);
+    show('widget_route_group', external || callback);
     sendWidgetPreview();
     if (!external) {
-        loadDestinationOptions('widget_dest_type', 'widget_dest_id', typeof selectedId === 'string' ? selectedId : '');
+        fillWidgetDestOptions(type, typeof selectedId === 'string' ? selectedId : '');
     }
+}
+
+/**
+ * Fills the destination dropdown.
+ *
+ * Normally from /api/destinations.php, which lists every destination on the box. That
+ * endpoint needs view permission on the inbound route / IVR / time condition / ring group
+ * modules, which a billing plan does not grant, so for a plan subscriber it answers 403 and
+ * the dropdown would stay empty - the form could not be completed at all. Their own
+ * destinations are rendered with the page into WIDGET_OWNED_DESTS instead, and chosen here.
+ */
+function fillWidgetDestOptions(type, selectedId) {
+    if (!window.WIDGET_OWNED_DESTS) {
+        loadDestinationOptions('widget_dest_type', 'widget_dest_id', selectedId);
+        return;
+    }
+    const idEl = document.getElementById('widget_dest_id');
+    if (!idEl) { return; }
+    const list = window.WIDGET_OWNED_DESTS[type] || [];
+    idEl.innerHTML = '';
+    if (!list.length) {
+        const empty = document.createElement('option');
+        empty.value = '';
+        empty.textContent = __('js.common.no_options');
+        idEl.appendChild(empty);
+        return;
+    }
+    list.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = item.name;
+        if (String(item.id) === String(selectedId)) { opt.selected = true; }
+        idEl.appendChild(opt);
+    });
 }
 
 function copyWidgetCode(btn) {

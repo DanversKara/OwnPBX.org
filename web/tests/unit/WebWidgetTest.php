@@ -465,6 +465,74 @@ final class WebWidgetTest extends TestCase
         }
     }
 
+    /**
+     * A queue is referred to by its name, not its row id.
+     *
+     * QueueModule hands out queue_name as the destination id while every other module hands
+     * out the numeric primary key. The ownership check used to look every type up by id, so
+     * "support" was cast to 0, matched no row, and a subscriber was refused a queue that was
+     * genuinely theirs. Nothing failed loudly - the queue simply never worked.
+     */
+    public function testASubscribersOwnQueueIsRecognisedByItsName(): void
+    {
+        $columns = $this->db->query("SHOW COLUMNS FROM pbx_queues")->fetchAll(\PDO::FETCH_COLUMN);
+        if (!in_array('owner_extension', $columns, true)) {
+            $this->markTestSkipped('pbx_queues has no owner_extension column (billing plugin not installed).');
+        }
+
+        $this->db->exec("DELETE FROM pbx_queues WHERE queue_name LIKE 'wwt_q_%'");
+        $add = function (string $name, ?string $owner): void {
+            $this->db->prepare("INSERT INTO pbx_queues (queue_name, title, owner_extension, is_active) VALUES (?,?,?,1)")
+                ->execute([$name, $name, $owner]);
+        };
+        $add('wwt_q_mine', '7881');
+        $add('wwt_q_theirs', '7882');
+
+        $this->asSubscriber('7881');
+        try {
+            $this->validateWidget(['dest_type' => 'queue', 'dest_id' => 'wwt_q_mine']);
+            $this->assertTrue(true, 'A queue the subscriber owns must be accepted.');
+
+            $refused = false;
+            try {
+                $this->validateWidget(['dest_type' => 'queue', 'dest_id' => 'wwt_q_theirs']);
+            } catch (\Throwable $e) {
+                $refused = true;
+            }
+            $this->assertTrue($refused, "Another account's queue must be refused.");
+        } finally {
+            $this->signOut();
+            $this->db->exec("DELETE FROM pbx_queues WHERE queue_name LIKE 'wwt_q_%'");
+        }
+    }
+
+    /**
+     * What the form offers and what the save accepts must be the same set.
+     *
+     * The widgets page renders a subscriber's destination options itself, because the shared
+     * destinations endpoint needs module permissions a plan does not grant. Two lists built
+     * from the same rule can still drift apart; an option offered and then refused on save
+     * reads as a bug, so each one is put back through the check that decides.
+     */
+    public function testEveryOfferedDestinationSurvivesTheSaveCheck(): void
+    {
+        $this->asSubscriber('7881');
+        try {
+            $offered = WebWidgetService::ownedDestinationOptions();
+            $this->assertIsArray($offered);
+            $this->assertArrayNotHasKey('external', $offered, 'An outside line is never offered to a plan.');
+
+            foreach ($offered as $type => $list) {
+                foreach ($list as $option) {
+                    $this->validateWidget(['dest_type' => (string) $type, 'dest_id' => (string) $option['id']]);
+                }
+            }
+            $this->assertTrue(true);
+        } finally {
+            $this->signOut();
+        }
+    }
+
     /** None of it applies to an administrator, who could already dial anything. */
     public function testAnAdministratorIsUnaffected(): void
     {

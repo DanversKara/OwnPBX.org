@@ -11,7 +11,22 @@
  *
  * @var string $activeTab 'widgets' or 'cards'
  */
-echo uiTabs([
-    'widgets' => ['label' => t('sidebar.item_web_widgets'), 'icon' => 'fa-headset', 'href' => '/web-widgets'],
-    'cards'   => ['label' => t('cards.title'), 'icon' => 'fa-id-card', 'href' => '/business-cards'],
-], $activeTab ?? 'widgets');
+/*
+ * The counts are scoped the same way the two lists are, so a subscriber's tabs count their
+ * own rows and not the whole box's. A zero is left off rather than shown: "Business cards 0"
+ * on a fresh install reads like something failed to load.
+ */
+$tabOwner = class_exists('BillingRoleBridge') ? BillingRoleBridge::listOwnerExtension() : null;
+$widgetCount = class_exists('WebWidgetService') ? WebWidgetService::countWidgets($tabOwner) : 0;
+$cardCount = class_exists('BusinessCardService') ? BusinessCardService::countCards($tabOwner) : 0;
+
+$widgetTab = ['label' => t('sidebar.item_web_widgets'), 'icon' => 'fa-headset', 'href' => '/web-widgets'];
+$cardTab = ['label' => t('cards.title'), 'icon' => 'fa-id-card', 'href' => '/business-cards'];
+if ($widgetCount > 0) {
+    $widgetTab['badge'] = (string) $widgetCount;
+}
+if ($cardCount > 0) {
+    $cardTab['badge'] = (string) $cardCount;
+}
+
+echo uiTabs(['widgets' => $widgetTab, 'cards' => $cardTab], $activeTab ?? 'widgets');

@@ -21,6 +21,26 @@ $resultBadges = [
 ?>
 <link rel="stylesheet" href="<?php echo asset('/assets/css/pages/web_widgets.css'); ?>">
 
+<?php
+/*
+ * A plan subscriber's widget may not reach an outside line and may only ring something of
+ * their own (WebWidgetService::validate). Those controls are hidden from them rather than
+ * shown and refused on save: a form that offers a choice and then rejects it reads as a
+ * bug, and they would fill the whole thing in before finding out.
+ */
+$planLimited = class_exists('BillingRoleBridge') && BillingRoleBridge::isBillingScoped();
+
+/*
+ * Their destination list, rendered with the page: /api/destinations.php is gated behind
+ * module permissions a plan does not grant, so left to the usual fetch their dropdown would
+ * stay empty. Only the types they actually own anything in are offered - a "Queue" entry
+ * that can only ever resolve to "no options" is worse than no entry.
+ */
+$ownedDests = $planLimited ? WebWidgetService::ownedDestinationOptions() : [];
+$destTypes = $planLimited
+    ? array_values(array_filter($modules, static fn($m) => isset($ownedDests[(string) ($m['key'] ?? '')])))
+    : $modules;
+?>
 <?php $activeTab = 'widgets'; require dirname(__DIR__, 2) . '/widget_tabs.php'; ?>
 
 <div class="card">
@@ -178,26 +198,38 @@ $resultBadges = [
                     <div class="form-group">
                         <label class="form-label"><?php echo t('web_widgets.dest_type'); ?></label>
                         <select name="dest_type" id="widget_dest_type" class="form-control" onchange="onWidgetDestTypeChange()">
-                            <?php foreach ($modules as $m): ?>
+                            <?php foreach ($destTypes as $m): ?>
                                 <option value="<?php echo htmlspecialchars($m['key']); ?>"><?php echo htmlspecialchars($m['name']); ?></option>
                             <?php endforeach; ?>
-                            <option value="external"><?php echo t('web_widgets.dest_external'); ?></option>
+                            <?php if (!$planLimited): ?>
+                                <option value="external"><?php echo t('web_widgets.dest_external'); ?></option>
+                            <?php endif; ?>
                         </select>
                     </div>
                     <div class="form-group" id="widget_dest_id_group">
                         <label class="form-label"><?php echo t('web_widgets.dest_id'); ?></label>
                         <select name="dest_id" id="widget_dest_id" class="form-control"></select>
                     </div>
+                    <?php if (!$planLimited): ?>
                     <div class="form-group" id="widget_external_group">
                         <label class="form-label"><?php echo t('web_widgets.external_number'); ?></label>
                         <input type="text" name="external_number" id="widget_external_number" class="form-control" placeholder="905321234567">
                     </div>
+                    <?php endif; ?>
                 </div>
-                <div class="alert alert-warning u-fs-12" id="widget_external_warning"><?php echo t('web_widgets.external_warning'); ?></div>
+                <?php if ($planLimited && $ownedDests === []): ?>
+                    <div class="alert alert-warning u-fs-12"><?php echo t('web_widgets.plan_no_destinations'); ?></div>
+                <?php elseif ($planLimited): ?>
+                    <div class="alert alert-info u-fs-12"><?php echo t('web_widgets.plan_limits'); ?></div>
+                <?php else: ?>
+                    <div class="alert alert-warning u-fs-12" id="widget_external_warning"><?php echo t('web_widgets.external_warning'); ?></div>
+                <?php endif; ?>
 
                 <h4 class="web-widgets-section"><?php echo t('web_widgets.section_features'); ?></h4>
                 <label class="u-check-label-6"><input type="checkbox" name="call_enabled" id="widget_call_enabled" value="1" class="u-accent"> <?php echo t('web_widgets.call_enabled'); ?></label>
+                <?php if (!$planLimited): ?>
                 <label class="u-check-label-6"><input type="checkbox" name="callback_enabled" id="widget_callback_enabled" value="1" class="u-accent" onchange="onWidgetDestTypeChange()"> <?php echo t('web_widgets.callback_enabled'); ?></label>
+                <?php endif; ?>
                 <div class="u-grid-2" id="widget_callback_group">
                     <div class="form-group">
                         <label class="form-label"><?php echo t('web_widgets.callback_prefixes'); ?></label>
@@ -398,5 +430,12 @@ $resultBadges = [
 </div>
 <?php endif; ?>
 
+<?php if ($planLimited): ?>
+<?php /* JSON_HEX_TAG so a destination named "</script>" cannot close this block. */ ?>
+<script>window.WIDGET_OWNED_DESTS = <?php echo json_encode(
+    $ownedDests,
+    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+); ?>;</script>
+<?php endif; ?>
 <script src="<?php echo asset('/assets/js/destinations_helper.js'); ?>"></script>
 <script src="<?php echo asset('/assets/js/web_widgets.js'); ?>"></script>
