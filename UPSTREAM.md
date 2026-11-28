@@ -98,5 +98,9 @@ and the webhook headers.
    list matches nothing, checks nothing, and still prints `CLEAN`), and the unit tests.
 5. Move the base line in this file to the upstream commit merged, in the same PR.
 
+One trap: once the `upstream` remote exists, `gh` may resolve commands against *upstream*
+rather than this fork, and answer that access is not enabled. Pass the repository explicitly —
+`gh run list -R DanversKara/OwnPBX.org` — rather than concluding anything from that refusal.
+
 Translations are deliberately incomplete and are left as they are. Taking upstream's new keys
 for languages they have filled in is fine; bulk-translating is not.
