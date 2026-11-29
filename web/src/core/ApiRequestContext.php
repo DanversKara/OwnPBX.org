@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/ApiResponse.php';
+require_once dirname(__DIR__, 2) . '/auth.php';
 
 /**
  * Stateless authentication, scope authorization, IP allowlist verification,
@@ -44,8 +45,13 @@ final class ApiRequestContext
             applyRemoteAdminRestriction();
         }
 
-        // Allow logged-in admin session for browser-based GETs or CSRF-verified mutations
-        if (isset($_SESSION['user_id']) && ($_SESSION['user_role'] ?? '') === 'admin' && _isSessionActivityFresh()) {
+        // Allow logged-in admin session for browser-based GETs or CSRF-verified mutations.
+        // The epoch check comes before the role test, as it does on every page: it reloads
+        // the role too, so a role change or a disabled account takes effect on this request
+        // rather than whenever the session happens to expire. The remote-admin limit above
+        // is kept as well - it answers a different question (is this request local?) and
+        // upstream, having no such limit, replaced the whole condition without it.
+        if (isset($_SESSION['user_id']) && _isSessionActivityFresh() && _isSessionEpochCurrent() && ($_SESSION['user_role'] ?? '') === 'admin') {
             $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
             if (!in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
                 $csrfHeader = (string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');

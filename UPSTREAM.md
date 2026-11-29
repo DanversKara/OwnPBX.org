@@ -13,11 +13,61 @@ Not to be confused with the plugins repository: `plugins.OwnPBX.org` tracks
 | Merge base | `de5179d78b1ea352c6eb601e42c60ac918629e68` |
 | Base date | 2026-11-11 |
 | Base commit | `fix(installer): handle absent keys in env_get safely under pipefail` |
-| Surveyed | 2026-11-28, fork at 1.75.96, upstream at v1.82.5 |
+| Surveyed | 2026-11-29, fork at 1.75.100, upstream at v1.82.6 |
+| Last sync | 2026-11-29, PR #4 — **cherry-picks only, base deliberately not advanced** |
 
 **Move the base line above whenever upstream work is merged in**, to the upstream commit
 that was merged. Everything below was true at the survey date and is the starting point for
 the next sync, not a permanent description.
+
+### Why the base line did not move on 2026-11-29
+
+The 2026-11-29 sync took six upstream commits by `git cherry-pick -x`. It did **not** merge
+upstream up to any point, so there is no "upstream commit that was merged" to move the base
+to, and `git merge-base` still reports `de5179d7`.
+
+Advancing the line to the newest commit picked (`b50035e2`, 2026-11-14) would have been a
+false record with a concrete cost: the next sync measures divergence from this line, so it
+would have silently dropped every upstream commit between 2026-11-11 and 2026-11-14 that was
+*not* taken — around forty, none of them reviewed — out of the next review's scope. Under
+SECURITY-DEVELOPMENT.md §10 that is a suppressed finding, so the base stays where git says it
+is and the ledger below records what was actually taken.
+
+Move the base line only on a sync that merges a contiguous range. Until then, the ledger is
+the record, and the next sync should still start from `de5179d7`.
+
+### Cherry-picked from upstream (not reflected in the merge base)
+
+Each carries `(cherry picked from commit ...)` from `-x`, so `git log --grep` finds them.
+
+| Upstream commit | What | Taken |
+|---|---|---|
+| `2887c3fa` | fix(security): Codex audit findings, DDL isolation under systemd-run | 2026-11-29 |
+| `89418481` | fix(security): reserved DB user, atomic write, no truncate-in-place fallback | 2026-11-29 |
+| `dd834544` | fix(privacy): recording switch, retention/erasure cover the voicemail spool, sender addresses checked, upload errors shown, waiting phones capped | 2026-11-29 |
+| `7a49d00e` | fix(roles): Fax Settings listed under Fax in the roles matrix | 2026-11-29 |
+| `3337e0b0` | fix(roles): role list fits — duplicate `#` column gone | 2026-11-29 |
+| `b50035e2` | refactor(portal): sign-in check, alerts and SSO-only moved to a Sign-in page under Security | 2026-11-29 |
+
+Two fork-side commits complete the above and have no upstream equivalent: the dialplan half of
+the recording switch (see below) and the sign-in page's language keys for the other 22
+languages.
+
+### Deferred, with the reason — not a standing decision
+
+**`280aebbd` fix(privacy): queue survey callers cleared with call data.** Not applicable yet,
+rather than declined. Its retention and erasure hunks scrub `queue_survey_results`, a table
+this fork does not have: it is created by upstream's `20261119180000_add_queue_levels_and_survey.php`,
+part of the queue levels and survey feature, which has not been taken. The statements are
+inside `try/catch`, so they would be silent no-ops, but upstream's own test for them inserts
+into that table and would fail.
+
+Its other half is worse than inert: `web/api/voicemail_ai.php` would call
+`VoicemailAiService::forNewest($mailbox, $jobId)`, and this fork's `forNewest()` takes one
+argument — the second comes from `c41a0d7c` (modular AI), also not taken. That is an
+`ArgumentCountError` at run time, in the path that produces voicemail transcripts.
+
+Take this commit if and when the queue survey feature is taken, and only together with it.
 
 ## Where the two stood at the survey
 
@@ -83,6 +133,122 @@ before assuming either side's code is the one to keep.
 Leave alone, because things outside this repository depend on them: `/opt/aipbx`, the
 `aipbx-*` program names, the encryption key label, the `aipbx://` link the phone app opens,
 and the webhook headers.
+
+## Standing decisions: upstream work this fork does not take
+
+Decided by the owner. They are settled, not open questions, and a later sync does not reopen
+them. If upstream keeps developing either one, that is not a reason to revisit it.
+
+**The LDAP directory server** (`chat/ldap.go` and its `go-ldap`, `gldap`, `go-asn1-ber` and
+NTLM dependencies). Declined 2026-11-29. Two reasons, the first sufficient on its own:
+`loadLdapEntries()` selects every active user on the box — extension, full name, email — with
+no owner or tenant filter, so enabling it would publish every tenant's user list to anyone who
+can bind. That contradicts the per-tenant ownership the rest of this fork is built on. Second,
+it listens on `:389` unencrypted on all interfaces by default, with LDAPS only where an
+`ldap.crt`/`ldap.key` pair happens to exist, so bind passwords — the same ones as portal
+accounts — cross the network in the clear. The feature's purpose is desk-phone address books.
+If that is ever wanted here, build a per-tenant directory scoped the way everything else is,
+over LDAPS only; do not merge the flat one.
+
+**Cloud speech to text.** Declined 2026-11-29. Upstream dropped `vosk` and `ctranslate2` from
+`ai/requirements.txt` and moved speech to text and the language models to cloud services,
+which sends call audio off the box. Local transcription stays. Keep `ai/` on this fork's
+footing and do not let a dependency-tidying commit carry this in by the side door.
+
+## The admin-only lists have diverged, and the two sides' are not interchangeable
+
+Reviewed 2026-11-29. Checked by hand because the addendum names `auth.php`, `RbacTest.php`,
+`RoleMatrixTest.php` and `WebWidgetTest.php` as the places a merge weakens a control without
+removing a line. **None of upstream's versions was taken.** This fork's three lists were
+verified to agree exactly, at 26 entries each, after everything this sync took.
+
+The structures no longer match. This fork extracted the list into
+`auth.php::adminOnlyModuleKeys()`; upstream still holds it inline as an `in_array($module_key,
+[...])`, now 34 entries, and has renamed several module keys (`ai_models` → `ai_local`,
+`assistant` → `ai_assistant`, and others). So the two lists cannot be compared line by line,
+and a merge of upstream's `auth.php` cannot be a textual one.
+
+Taking upstream's list wholesale would **unlock four modules that are deliberately locked
+here**: `ai_apps`, `ai_models`, `assistant` and `asterisk_settings`. The last of those is a
+fork security fix in its own right — "Put PBX Settings under the admin-only circuit breaker"
+(`6c5276ef`), completed by `6134a107`, which added it to the third list. Undoing it is worse
+than a plain regression, because of the rule in the addendum: **de-breakering a module
+activates any stale `sys_role_permissions` rows for it.** Unlocking `asterisk_settings` on a
+box that once had rows for it grants access silently, with nothing in the diff that looks like
+a grant.
+
+In the other direction upstream locks twelve modules this fork does not, including
+`web_widgets`. That one is intentional here: a billing plan may grant widgets (`717fd2b2`,
+`edf3b6fe`). Taking upstream's entry would not weaken security, but it would break the
+plan-subscriber widget feature.
+
+So: when the AI and PBX-settings modules are eventually synced, map the renames first, then
+change all three lists together, then run `php bin/smoke.php --only=rbac`. Never copy
+upstream's `in_array` line into `adminOnlyModuleKeys()`.
+
+## The root install scripts: reviewed 2026-11-29, none taken
+
+`scripts/install/*` runs as root on a real box, so SECURITY-DEVELOPMENT.md's addendum names it
+for review in every sync. Nine scripts (not eight) are changed on both sides at the 2026-11-29
+survey: `03-packages`, `04-directories`, `05-environment`, `06-mariadb`, `07-certificates`,
+`08-webservers`, `09-asterisk`, `11-ai`, `14-summary`. All nine upstream diffs were read by
+hand. **None was taken**, and `05-environment` keeps the form already on this branch.
+
+No backdoor, exfiltration or obfuscation was found in any of them. There is no new apt
+repository, no added signing key, no `curl | sh`, and nothing that downloads and executes an
+artifact; every package named comes from Ubuntu's own archive. The reasons for not taking them
+are blast radius and two concrete conflicts with decisions already made:
+
+**`11-ai` is disqualifying on its own.** It enforces the declined cloud speech-to-text
+architecture destructively on a live box:
+
+```
+rm -rf /var/lib/aipbx-ai/models/whisper-* /var/lib/aipbx-ai/models/vosk-* /var/lib/aipbx-ai/models/e5-* \
+    /var/lib/aipbx-ai/hf /var/lib/aipbx-ai/cache
+```
+
+followed by a loop that deletes **every** model directory whose `manifest.json` is not
+`"engine": "piper"` — i.e. every speech-to-text and sentence-meaning model, keeping only TTS
+voices. Its own comment says "Speech to text and language models are cloud only". Running it
+here would delete the local transcription models this fork deliberately keeps, with no prompt
+and no backup. This is the "side door" the standing decision warns about, arriving as an
+installer step rather than as a dependency edit.
+
+The same script also generates an ARI user (`openssl rand -hex 24` under `umask 077`, then
+`chmod 640 root:asterisk`, passed to systemd by `LoadCredential` — that handling is sound) but
+writes it into `/etc/asterisk/ari.conf` as `password_format = plain` with `cat >>`, and flips
+`enabled = no` to `enabled = yes` with `sed -i`. That last line opens Asterisk's ARI REST
+interface, a §7 network-surface change, and the append is not idempotent if the guard is ever
+edited. Not a reason on its own, but it needs its own decision rather than arriving inside a
+sync.
+
+**`03-packages` adds packages for features this fork has declined or retired.** The
+apt-healing half (`apt_heal`, `apt_wait_lock`) is genuinely useful and reads clean: it only
+*reads* `/proc/locks`, waits on a bounded timer, never kills a running apt or dpkg, and uses
+`--force-confdef --force-confold`, which keeps an admin's existing config files. Worth taking
+later on its own. The package list is the problem:
+
+- `php-ldap` — the LDAP surface, declined by standing decision.
+- `tcpdump` — for "Problem recording", which captures RTP audio. This fork *retired* signaling
+  capture (`20261024091000_retire_signaling_capture_plugin.php`). Installing a packet sniffer
+  on a PBX for a feature that is not shipped is attack surface for nothing, which is §1.
+- `libsox-fmt-all` — widens the set of formats decoded from untrusted audio uploads. Legitimate
+  purpose, but it is a decoder surface increase and belongs in its own change.
+- `php-pgsql`, `python3-pymysql` — external database connections; defensible, not urgent.
+
+**The rest, in one line each.** `06-mariadb` is the most takeable: its DB username validation
+and reserved-user rejection are the same control as `89418481`, already on this branch, and the
+rest is connection and packet-size tuning. `09-asterisk` widens group permissions (`chmod 2775`
+on the MOH directories, `664` on their files and on `codecs.conf`) so the portal can upload
+hold music — consistent with how `sounds/custom` already works here, but it adds one more
+root-owned Asterisk config the web group can rewrite. `04-directories`, `07-certificates` and
+`08-webservers` are directory, PEM-assembly and systemd-unit changes with no finding.
+`14-summary` prints `ADMIN_PASS`, `DB_PASS`, `MIGRATOR_PASS`, `AMI_PASS` and now two example
+account passwords to the installer's terminal; that pattern predates the diff, but §8 says not
+to print complete secrets, and taking this hunk would add to what is printed.
+
+Nothing here is urgent. Take them one script at a time, each with its own reasoning, never as
+part of a bulk sync — and never `11-ai` as upstream wrote it.
 
 ## Syncing
 

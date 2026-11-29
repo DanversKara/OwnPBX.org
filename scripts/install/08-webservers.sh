@@ -720,10 +720,12 @@ systemctl restart postfix
 systemctl restart apache2
 systemctl enable apache2
 
-nginx -t 2>/dev/null && {
+if nginx -t; then
     systemctl restart nginx
     systemctl enable nginx
-}
+else
+    error "Nginx configuration test failed"
+fi
 
 ok "Nginx (Edge 443 ALPN Multiplexer) & Apache2 (80/8443) configured"
 

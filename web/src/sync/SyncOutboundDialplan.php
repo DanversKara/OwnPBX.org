@@ -17,6 +17,13 @@ function syncOutboundDialplan() {
 }
 
 function __syncOutboundDialplanBody() {
+    // Privacy -> "Record outbound calls". When it is off, no MixMonitor line is
+    // emitted at all, so nothing is written to the monitor spool. The switch is
+    // stored by PrivacyService::saveNotice(); without this it would be a setting
+    // the dialplan ignored, i.e. a privacy control that only looked active.
+    require_once dirname(__DIR__) . '/services/PrivacyService.php';
+    $record_outbound = (bool) PrivacyService::settings()['record_outbound'];
+
     // Trunk channel limits. The route's trunks_json does not have them; the
     // limit is kept on the trunk's own record (pbx_trunks.max_channels).
     $trunk_limits = [];
@@ -175,10 +182,12 @@ function __syncOutboundDialplanBody() {
 
             // A fax sent from the portal (AIPBX_FAX=1, set in its call file) takes
             // the same route but is not recorded: the recording is modem noise.
-            $conf .= " same => n,GotoIf(\$[\"\${AIPBX_FAX}\" = \"1\"]?norec)\n";
-            $conf .= " same => n,Set(REC_FILE=/var/spool/asterisk/monitor/outbound_\${STRFTIME(\${EPOCH},,%Y%m%d_%H%M%S)}_\${FILTER(0-9+,\${CALLERID(num)})}_to_{$dial_num}.wav)\n";
-            $conf .= " same => n,MixMonitor(\${REC_FILE})\n";
-            $conf .= " same => n,Set(CDR(userfield)=\${REC_FILE})\n";
+            if ($record_outbound) {
+                $conf .= " same => n,GotoIf(\$[\"\${AIPBX_FAX}\" = \"1\"]?norec)\n";
+                $conf .= " same => n,Set(REC_FILE=/var/spool/asterisk/monitor/outbound_\${STRFTIME(\${EPOCH},,%Y%m%d_%H%M%S)}_\${FILTER(0-9+,\${CALLERID(num)})}_to_{$dial_num}.wav)\n";
+                $conf .= " same => n,MixMonitor(\${REC_FILE})\n";
+                $conf .= " same => n,Set(CDR(userfield)=\${REC_FILE})\n";
+            }
             $conf .= " same => n(norec),NoOp()\n";
             $conf .= " same => n,Set(CHANNEL(accountcode)=\${CALLERID(num)})\n";
 

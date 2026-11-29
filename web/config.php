@@ -232,6 +232,11 @@ function verifyCSRFToken($token) {
     return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
 }
 
+/** The one password rule for every path (self-service, admin, API, import, fax users). */
+function passwordTooShort(string $password): bool {
+    return mb_strlen($password) < 8;
+}
+
 // Fetch System Setting Value with Fallback Default
 // OwnPBX logo used when no logo image is uploaded in Brand & Appearance / after a reset to defaults.
 const BRAND_DEFAULT_LOGO_URL = '/assets/images/aipbx-logo.png';

@@ -11,6 +11,13 @@ final class PrivacyServiceTest extends TestCase
 {
     protected function setUp(): void
     {
+        // dd834544 made the CSRF guard unconditional: saveNotice(), saveRetention(),
+        // applyProfile() and saveCompliance() used to verify the token only when the
+        // field was present, so a POST that simply omitted csrf_token skipped the
+        // check. These tests were written against that permissive behaviour and so
+        // have to carry a token now. The omitted-token case is asserted explicitly
+        // in testEveryPrivacyWriterRefusesAnAbsentCsrfToken() below.
+        $_SESSION['csrf_token'] = 'priv';
         if (DB_NAME !== 'asterisk_test') {
             $this->fail('tests must run only on asterisk_test');
         }
@@ -28,6 +35,7 @@ final class PrivacyServiceTest extends TestCase
     public function testSaveRetentionAndRunPurge(): void
     {
         $res = PrivacyService::saveRetention([
+            'csrf_token'          => 'priv',
             'retention_enabled'   => '1',
             'ret_recordings_days' => '90',
             'ret_voicemail_days'  => '60',
@@ -59,14 +67,14 @@ final class PrivacyServiceTest extends TestCase
 
     public function testApplyGlobalJurisdictionPresetsAndPeriodicBeep(): void
     {
-        $res = PrivacyService::applyProfile(['jurisdiction_profile' => 'us_two_party']);
+        $res = PrivacyService::applyProfile(['csrf_token' => 'priv', 'jurisdiction_profile' => 'us_two_party']);
         $this->assertArrayHasKey('message', $res);
         $cfg = PrivacyService::settings();
         $this->assertSame('us_two_party', $cfg['jurisdiction_profile']);
         $this->assertSame(15, $cfg['recording_beep_sec']);
         $this->assertSame(',B(15)', PrivacyService::mixMonitorOptionSuffix());
 
-        $hipaa = PrivacyService::applyProfile(['jurisdiction_profile' => 'hipaa']);
+        $hipaa = PrivacyService::applyProfile(['csrf_token' => 'priv', 'jurisdiction_profile' => 'hipaa']);
         $this->assertArrayHasKey('message', $hipaa);
         $this->assertTrue(PrivacyService::settings()['block_cloud_ai']);
         $this->assertFalse(CloudAiService::configured('openai'));
@@ -98,11 +106,11 @@ final class PrivacyServiceTest extends TestCase
 
     public function testCrossBorderCloudAiLockBlocksCloudProviders(): void
     {
-        PrivacyService::saveCompliance(['block_cloud_ai' => '1']);
+        PrivacyService::saveCompliance(['csrf_token' => 'priv', 'block_cloud_ai' => '1']);
         $this->assertTrue(PrivacyService::settings()['block_cloud_ai']);
         $this->assertFalse(CloudAiService::configured('openai'));
 
-        PrivacyService::saveCompliance([]);
+        PrivacyService::saveCompliance(['csrf_token' => 'priv']);
         $this->assertFalse(PrivacyService::settings()['block_cloud_ai']);
     }
 
@@ -121,7 +129,7 @@ final class PrivacyServiceTest extends TestCase
         $this->assertSame($raw, PrivacyService::redactTranscriptIfEnabled($raw));
 
         // Enable KVKK or PCI-DSS -> transcript is automatically redacted
-        PrivacyService::applyProfile(['jurisdiction_profile' => 'kvkk']);
+        PrivacyService::applyProfile(['csrf_token' => 'priv', 'jurisdiction_profile' => 'kvkk']);
         $redacted = PrivacyService::redactTranscriptIfEnabled($raw);
         $this->assertStringContainsString('[REDACTED-CARD]', $redacted);
         $this->assertStringContainsString('[REDACTED-ID]', $redacted);
@@ -139,6 +147,7 @@ final class PrivacyServiceTest extends TestCase
         $soundId = (int)$db->lastInsertId();
 
         $res = PrivacyService::saveNotice([
+            'csrf_token'       => 'priv',
             'notice_mode'      => 'optout',
             'notice_sound_id'  => (string)$soundId,
             'optout_digit'     => '9',
@@ -166,4 +175,27 @@ final class PrivacyServiceTest extends TestCase
         $db->exec("DELETE FROM sys_users WHERE username = 'privacy_test_admin'");
         $db->prepare("DELETE FROM pbx_announcements WHERE id = ?")->execute([$soundId]);
     }
+    /**
+     * The bypass dd834544 closed. Each of these guards used to read
+     *
+     *     if (array_key_exists('csrf_token', $post) && !verifyCSRFToken(...))
+     *
+     * so a POST that sent no csrf_token field at all was accepted: the check was
+     * skipped rather than failed. All four are privacy writers reachable from an
+     * admin session, which is exactly what CSRF protection is for. A wrong token
+     * was always refused; an absent one is what regressed, so it is asserted here
+     * separately for every writer.
+     */
+    public function testEveryPrivacyWriterRefusesAnAbsentCsrfToken(): void
+    {
+        $this->assertFalse(PrivacyService::saveNotice(['notice_mode' => 'off'])['success']);
+        $this->assertFalse(PrivacyService::saveRetention(['retention_enabled' => '1'])['success']);
+        $this->assertFalse(PrivacyService::applyProfile(['jurisdiction_profile' => 'hipaa'])['success']);
+        $this->assertFalse(PrivacyService::saveCompliance(['block_cloud_ai' => '1'])['success']);
+
+        // And nothing was written on the way to being refused.
+        $this->assertSame('', (string) getSystemSetting('privacy_retention_enabled', ''));
+        $this->assertSame('', (string) getSystemSetting('privacy_block_cloud_ai', ''));
+    }
+
 }
