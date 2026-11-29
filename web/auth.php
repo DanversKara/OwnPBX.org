@@ -45,7 +45,10 @@ function _isSessionEpochCurrent(): bool {
     if ($userId <= 0) {
         return false;
     }
-    $stmt = getDB()->prepare('SELECT token_epoch, is_active, is_device, role FROM sys_users WHERE id = ?');
+    // No is_device here: that column belongs to upstream's device-only extensions, which this
+    // fork does not have. Selecting it made the statement fail, so this returned false for
+    // everyone and every session looked invalid. role is selected because the line below reads it.
+    $stmt = getDB()->prepare('SELECT token_epoch, is_active, role FROM sys_users WHERE id = ?');
     $stmt->execute([$userId]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$row || empty($row['is_active'])) {
