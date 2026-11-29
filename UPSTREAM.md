@@ -86,6 +86,11 @@ and the webhook headers.
 
 ## Syncing
 
+A sync brings in third-party code at scale, so it is a supply-chain event and
+[SECURITY-DEVELOPMENT.md](SECURITY-DEVELOPMENT.md) governs it — in particular §3's dependency
+and backdoor checks, and §13's final report. Read it first; its addendum lists what to review
+in an upstream merge specifically.
+
 1. `bash scripts/upstream-check.sh` — reports the current divergence and re-runs the
    collision and drift checks above.
 2. Classify upstream's changes by subsystem: take, adapt, or skip, with a reason each.
