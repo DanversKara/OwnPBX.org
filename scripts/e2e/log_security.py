@@ -2,6 +2,7 @@
 """Disposable root test: reproduce legacy log symlinks, run real jobs and rotate."""
 import datetime
 import grp
+import json
 import os
 from pathlib import Path
 import pwd
@@ -82,9 +83,27 @@ def main():
         with tempfile.TemporaryDirectory(prefix='aipbx-log-git-', dir='/srv') as repo:
             run(['/usr/bin/git', 'init', '-q', repo], check=True)
             Path(repo, 'VERSION').write_text('1.72.12\n')
-            # No remote: no network access or release checkout; exercise error logging.
+            # No remote: the check fetches release tags from this fork's
+            # published URL, not from the local remote (conf/sbin/aipbx-update
+            # fetches UPDATE_REPO since 1.73.2), so a missing remote is not an
+            # error — the check succeeds and reports the update available.
             result = run(['/usr/local/sbin/aipbx-update', '--check'], env=dict(env, AIPBX_INSTALL_DIR=repo))
-            check(result.returncode == 2, 'update check logs a local missing-remote error safely')
+            check(result.returncode == 0, 'update check succeeds with no local remote')
+            status = json.loads(Path('/var/lib/aipbx-system/update-check.json').read_text())
+            check(status.get('ok') is True and status.get('available') is True
+                  and status.get('current') == 'v1.72.12',
+                  'update check reports the newer release with no local remote')
+            # Dead source: the fetch fails, and the check must log that safely
+            # (exit 2, check file says unreachable, error in the update log)
+            # without touching the repo or anything else.
+            result = run(['/usr/local/sbin/aipbx-update', '--check'],
+                         env=dict(env, AIPBX_INSTALL_DIR=repo, AIPBX_UPDATE_REPO='file:///nonexistent-aipbx'))
+            check(result.returncode == 2, 'update check exits 2 when its source is unreachable')
+            status = json.loads(Path('/var/lib/aipbx-system/update-check.json').read_text())
+            check(status.get('ok') is False and status.get('error') == 'GitHub unreachable',
+                  'update check logs an unreachable source safely')
+            check('ERROR: could not reach GitHub (git fetch)' in Path('/var/log/aipbx/update.log').read_text(),
+                  'update check writes the fetch failure to the update log')
         check(not Path('/var/lib/aipbx-system/sound-packs/extra-zz-wav.list').exists(), 'sound refusal fixture is absent')
         result = run(['/usr/local/sbin/aipbx-sounds', 'remove', 'extra', 'zz', 'wav'], env=env)
         check(result.returncode != 0, 'sound helper logs a missing-pack refusal safely')

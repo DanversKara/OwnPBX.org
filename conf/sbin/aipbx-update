@@ -39,7 +39,11 @@ INSTALL_DIR="${AIPBX_INSTALL_DIR:-/opt/aipbx}"
 # fetches release tags from here, so pushing a fix to this fork and tagging it
 # is enough to offer it as an update — no manual file copies on the box.
 # (Upstream is mahirgul/AiPBX; this fork is DanversKara/OwnPBX.org.)
-UPDATE_REPO="https://github.com/DanversKara/OwnPBX.org.git"
+# AIPBX_UPDATE_REPO overrides it for tests only (scripts/e2e/log_security.py
+# points it at a dead source to exercise the fetch-failure path). Nothing in
+# the portal path sets it — aipbx-priv execs one fixed command, sudo strips the
+# environment, cron runs with a minimal one — so production always uses the fork.
+UPDATE_REPO="${AIPBX_UPDATE_REPO:-https://github.com/DanversKara/OwnPBX.org.git}"
 STATE_DIR=/var/lib/aipbx-system
 STATUS_FILE="$STATE_DIR/update-status.json"   # read by the portal (www-data)
 CHECK_FILE="$STATE_DIR/update-check.json"     # read by the portal (www-data)
