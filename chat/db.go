@@ -74,6 +74,9 @@ type Message struct {
 	Status string `json:"status,omitempty"`
 	// Deleted by its sender: text and attachment are cleared (message_delete.go).
 	IsDeleted bool `json:"is_deleted,omitempty"`
+	// Length of an audio or push-to-talk clip in milliseconds; omitted when unknown, so a
+	// list can show "0:07" beside a missed transmission without fetching the audio.
+	DurationMs int `json:"duration_ms,omitempty"`
 	// The message this one replies to (0 = not a reply): the quoted sender,
 	// text and type come from the replied-to row (see messageSelect).
 	ReplyTo         int64  `json:"reply_to,omitempty"`
@@ -437,6 +440,7 @@ const messageSelect = `
 	       m.msg_type, COALESCE(m.message, ''), COALESCE(m.attachment_url, ''),
 	       COALESCE(m.file_name, ''), m.file_size, COALESCE(m.mime_type, ''),
 	       COALESCE(m.system_event, ''), COALESCE(m.system_meta, ''), m.created_at, m.is_deleted,
+	       COALESCE(m.duration_ms, 0),
 	       COALESCE(m.reply_to, 0), COALESCE(q.sender_ext, ''),
 	       COALESCE(qu.full_name, qu.username, q.sender_ext, ''),
 	       COALESCE(q.message, ''), COALESCE(q.msg_type, ''), COALESCE(q.is_deleted, 0)
@@ -462,6 +466,7 @@ func scanMessageRow(row rowScanner) (Message, error) {
 		&m.MsgType, &m.Message, &m.AttachmentURL,
 		&m.FileName, &m.FileSize, &m.MimeType,
 		&m.SystemEvent, &m.SystemMeta, &createdAt, &m.IsDeleted,
+		&m.DurationMs,
 		&m.ReplyTo, &m.ReplySenderExt, &m.ReplySenderName,
 		&m.ReplyMessage, &m.ReplyMsgType, &replyDeleted,
 	)

@@ -212,10 +212,14 @@ func (h *Hub) Run() {
 			if onlineExts == nil {
 				onlineExts = []string{}
 			}
+			// Availability travels with the snapshot so a handset opening its channel
+			// list draws Online and DND in one pass, instead of showing everyone
+			// available and correcting itself as presence events trickle in.
 			snapshotMsg, _ := json.Marshal(map[string]interface{}{
-				"event":      "presence_snapshot",
-				"extensions": onlineExts,
-				"last_seen":  seenMap,
+				"event":        "presence_snapshot",
+				"extensions":   onlineExts,
+				"last_seen":    seenMap,
+				"availability": AvailabilityForAll(onlineExts),
 			})
 			select {
 			case client.send <- snapshotMsg:
@@ -269,15 +273,43 @@ func (h *Hub) GetOnlineExtensions() []string {
 
 func (h *Hub) broadcastPresence(ext string, isOnline bool, lastSeen string) {
 	payload := map[string]interface{}{
-		"event":     "presence",
-		"extension": ext,
-		"is_online": isOnline,
+		"event":        "presence",
+		"extension":    ext,
+		"is_online":    isOnline,
+		"availability": AvailabilityFor(ext),
 	}
 	if lastSeen != "" {
 		payload["last_seen"] = lastSeen
 	}
 	msg, _ := json.Marshal(payload)
 	h.BroadcastToAll(msg)
+}
+
+// SetAvailability records that someone is taking push-to-talk, or is not, and tells
+// everyone at once.
+//
+// The same column the mobile REST endpoint writes, so a handset that sets do-not-disturb
+// over the socket and one that posts to /api/mobile/ptt.php end up in the same place and
+// neither has a private idea of the person's state. Written before it is announced: a
+// listener that acts on the broadcast and then reads the row back must not see the old
+// value.
+//
+// An unknown state is ignored rather than stored. Availability is presence, not a lock, so
+// a client sending nonsense should leave the person as they were, not take them off the air.
+func (h *Hub) SetAvailability(ext, state string) {
+	state = strings.ToLower(strings.TrimSpace(state))
+	if state != "online" && state != "dnd" {
+		return
+	}
+	if err := SaveAvailability(ext, state); err != nil {
+		log.Printf("[Hub] SaveAvailability(%s, %s): %v", ext, state, err)
+		return
+	}
+	h.mu.RLock()
+	online := h.activeLocked(ext)
+	seen := h.lastSeenLocked(ext)
+	h.mu.RUnlock()
+	h.broadcastPresence(ext, online, seen)
 }
 
 func (h *Hub) BroadcastToAll(msg []byte) {
@@ -341,6 +373,8 @@ type InMessage struct {
 	IsTyping       bool   `json:"is_typing"`
 	TargetExt      string `json:"target_ext"`
 	Active         *bool  `json:"active"`
+	DurationMs     int    `json:"duration_ms"`  // length of an audio or ptt clip
+	Availability   string `json:"availability"` // "online" or "dnd", for set_availability
 }
 
 func (c *Client) readPump() {
@@ -391,6 +425,9 @@ func (c *Client) readPump() {
 			if in.Active != nil {
 				c.hub.SetActive(c, *in.Active)
 			}
+
+		case "set_availability":
+			c.hub.SetAvailability(c.user.Extension, in.Availability)
 		}
 	}
 }
@@ -424,6 +461,14 @@ func (h *Hub) SendMessage(user *User, in *InMessage) (*Message, *sendError) {
 	}
 	switch msgType {
 	case "text", "image", "file", "audio":
+	case "ptt":
+		// A push-to-talk transmission is an audio clip that must have audio: there is no
+		// such thing as an empty one, and a caption does not stand in for it. Checked here
+		// rather than at the database so a malformed client gets 400 and not a row that
+		// renders as a silent, unplayable bubble in everyone's channel history.
+		if in.AttachmentURL == "" {
+			return nil, &sendError{http.StatusBadRequest, "A push-to-talk message needs a recording."}
+		}
 	default:
 		return nil, &sendError{http.StatusBadRequest, "Invalid message type."}
 	}
@@ -489,6 +534,16 @@ func (h *Hub) SendMessage(user *User, in *InMessage) (*Message, *sendError) {
 	if err != nil {
 		log.Printf("[Hub] message not saved (conversation %d): %v", convID, err)
 		return nil, &sendError{http.StatusInternalServerError, "The message could not be saved."}
+	}
+
+	// Length is recorded after the fact and never gates delivery: the clip is already
+	// stored and playable, and a lost duration only costs the figure shown beside it.
+	if in.DurationMs > 0 && (msgType == "ptt" || msgType == "audio") {
+		if err := SetMessageDuration(saved.ID, in.DurationMs); err != nil {
+			log.Printf("[Hub] duration not saved (message %d): %v", saved.ID, err)
+		} else {
+			saved.DurationMs = in.DurationMs
+		}
 	}
 
 	participants, _ := GetParticipants(convID)
