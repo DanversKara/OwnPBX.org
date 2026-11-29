@@ -3379,6 +3379,7 @@ return [
     'srv_qr.err_invalid' => 'Ogiltig QR-kod! Skapa en ny QR-kod i webbportalen.',
     'srv_qr.err_used' => 'Den här QR-koden har redan använts. Av säkerhetsskäl fungerar varje QR-kod bara en gång.',
     'srv_qr.err_expired' => 'Inloggningskoden har gått ut. Begär en ny QR-kod eller inbjudningslänk.',
+    'srv_qr.err_email_link_blocked' => 'Det här kontot kräver tvåfaktorsautentisering eller enkel inloggning (SSO). Logga in på webben och skanna QR-koden under Min telefon.',
     'srv_invite.lbl_extension' => 'Din anknytning',
     'srv_invite.lbl_username' => 'Användarnamn',
     'srv_invite.lbl_email' => 'E-post',

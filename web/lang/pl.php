@@ -3379,6 +3379,7 @@ return [
     'srv_qr.err_invalid' => 'Nieprawidłowy kod QR! Utwórz nowy kod QR w portalu internetowym.',
     'srv_qr.err_used' => 'Ten kod QR został już użyty. Ze względów bezpieczeństwa każdy kod QR działa tylko raz.',
     'srv_qr.err_expired' => 'Kod logowania wygasł. Poproś o nowy kod QR lub link z zaproszeniem.',
+    'srv_qr.err_email_link_blocked' => 'To konto wymaga uwierzytelniania dwuskładnikowego lub pojedynczego logowania (SSO). Zaloguj się przez przeglądarkę i zeskanuj kod QR w sekcji Mój telefon.',
     'srv_invite.lbl_extension' => 'Numer wewnętrzny',
     'srv_invite.lbl_username' => 'Nazwa użytkownika',
     'srv_invite.lbl_email' => 'E-mail',

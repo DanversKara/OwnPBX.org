@@ -3379,6 +3379,7 @@ return [
     'srv_qr.err_invalid' => 'Cod QR nevalid! Vă rugăm să creați un cod QR nou în portalul web.',
     'srv_qr.err_used' => 'Acest cod QR a fost deja folosit. Din motive de securitate, fiecare cod QR funcționează o singură dată.',
     'srv_qr.err_expired' => 'Codul de autentificare a expirat. Vă rugăm să solicitați un cod QR sau un link de invitație nou.',
+    'srv_qr.err_email_link_blocked' => 'Acest cont necesită autentificare cu doi factori sau conectare unică (SSO). Conectați-vă pe web și scanați codul QR din secțiunea Telefonul meu.',
     'srv_invite.lbl_extension' => 'Interiorul dvs.',
     'srv_invite.lbl_username' => 'Nume de utilizator',
     'srv_invite.lbl_email' => 'E-mail',

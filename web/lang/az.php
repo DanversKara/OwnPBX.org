@@ -3379,6 +3379,7 @@ return [
     'srv_qr.err_invalid' => 'Yanlış QR kod! Zəhmət olmasa, veb portalda yeni QR kod yaradın.',
     'srv_qr.err_used' => 'Bu QR kod artıq istifadə olunub. Təhlükəsizlik üçün hər QR kod yalnız bir dəfə işləyir.',
     'srv_qr.err_expired' => 'Giriş kodunun müddəti bitib. Zəhmət olmasa, yeni QR kod və ya dəvət linki tələb edin.',
+    'srv_qr.err_email_link_blocked' => 'Bu hesab iki faktorlu autentifikasiya və ya tək giriş (SSO) tələb edir. Veb vasitəsilə daxil olun və Telefonum bölməsindən QR kodu skan edin.',
     'srv_invite.lbl_extension' => 'Daxili nömrəniz',
     'srv_invite.lbl_username' => 'İstifadəçi adı',
     'srv_invite.lbl_email' => 'E-poçt',

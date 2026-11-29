@@ -3379,6 +3379,7 @@ return [
     'srv_qr.err_invalid' => 'Virheellinen QR-koodi! Luo uusi QR-koodi verkkoportaalissa.',
     'srv_qr.err_used' => 'Tämä QR-koodi on jo käytetty. Turvallisuussyistä kukin QR-koodi toimii vain kerran.',
     'srv_qr.err_expired' => 'Kirjautumiskoodi on vanhentunut. Pyydä uusi QR-koodi tai kutsulinkki.',
+    'srv_qr.err_email_link_blocked' => 'Tämä tili vaatii kaksivaiheisen todennuksen tai kertakirjautumisen (SSO). Kirjaudu sisään verkossa ja skannaa QR-koodi kohdasta Oma puhelin.',
     'srv_invite.lbl_extension' => 'Alanumerosi',
     'srv_invite.lbl_username' => 'Käyttäjätunnus',
     'srv_invite.lbl_email' => 'Sähköposti',

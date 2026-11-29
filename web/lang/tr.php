@@ -3408,6 +3408,7 @@ return [
     'srv_qr.err_invalid' => 'Geçersiz QR kod! Lütfen web ekranından yeni bir QR kod üretin.',
     'srv_qr.err_used' => 'Bu QR kod daha önce kullanılmış. Güvenlik nedeniyle her QR kod yalnızca tek seferliktir.',
     'srv_qr.err_expired' => 'Giriş kodunun süresi dolmuş. Lütfen yeni bir QR kod veya davet bağlantısı isteyin.',
+    'srv_qr.err_email_link_blocked' => 'Bu hesap iki faktörlü doğrulama veya tek oturum açma (SSO) gerektiriyor. Web üzerinden giriş yapıp Telefonum altından QR kodu tarayın.',
     'srv_invite.lbl_extension' => 'Dahili Numaranız',
     'srv_invite.lbl_username' => 'Kullanıcı Adı',
     'srv_invite.lbl_email' => 'E-Posta',

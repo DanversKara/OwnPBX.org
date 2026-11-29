@@ -3379,6 +3379,7 @@ return [
     'srv_qr.err_invalid' => 'Ongeldige QR-code! Maak een nieuwe QR-code aan in het webportaal.',
     'srv_qr.err_used' => 'Deze QR-code is al gebruikt. Om veiligheidsredenen werkt elke QR-code maar één keer.',
     'srv_qr.err_expired' => 'De inlogcode is verlopen. Vraag een nieuwe QR-code of uitnodigingslink aan.',
+    'srv_qr.err_email_link_blocked' => 'Dit account vereist tweeledige verificatie of eenmalige aanmelding (SSO). Meld u aan op het web en scan de QR-code onder Mijn telefoon.',
     'srv_invite.lbl_extension' => 'Je toestel',
     'srv_invite.lbl_username' => 'Gebruikersnaam',
     'srv_invite.lbl_email' => 'E-mail',

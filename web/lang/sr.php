@@ -3379,6 +3379,7 @@ return [
     'srv_qr.err_invalid' => 'Nevažeći QR kôd! Kreirajte novi QR kôd na veb portalu.',
     'srv_qr.err_used' => 'Ovaj QR kôd je već iskorišćen. Iz bezbednosnih razloga svaki QR kôd radi samo jednom.',
     'srv_qr.err_expired' => 'Kôd za prijavu je istekao. Zatražite novi QR kôd ili link sa pozivnicom.',
+    'srv_qr.err_email_link_blocked' => 'Овај налог захтева двофакторску аутентификацију или јединствену пријаву (SSO). Пријавите се преко веба и скенирајте QR код у одељку Мој телефон.',
     'srv_invite.lbl_extension' => 'Vaš lokal',
     'srv_invite.lbl_username' => 'Korisničko ime',
     'srv_invite.lbl_email' => 'E-pošta',

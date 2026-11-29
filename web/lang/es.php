@@ -3379,6 +3379,7 @@ return [
     'srv_qr.err_invalid' => '¡Código QR no válido! Cree un nuevo código QR en el portal web.',
     'srv_qr.err_used' => 'Este código QR ya se ha utilizado. Por seguridad, cada código QR solo funciona una vez.',
     'srv_qr.err_expired' => 'El código de inicio de sesión ha caducado. Solicite un nuevo código QR o enlace de invitación.',
+    'srv_qr.err_email_link_blocked' => 'Esta cuenta requiere autenticación de dos factores o inicio de sesión único (SSO). Inicie sesión en la web y escanee el código QR en Mi teléfono.',
     'srv_invite.lbl_extension' => 'Su extensión',
     'srv_invite.lbl_username' => 'Nombre de usuario',
     'srv_invite.lbl_email' => 'Correo electrónico',

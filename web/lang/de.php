@@ -3379,6 +3379,7 @@ return [
     'srv_qr.err_invalid' => 'Ungültiger QR-Code! Bitte erstellen Sie im Webportal einen neuen QR-Code.',
     'srv_qr.err_used' => 'Dieser QR-Code wurde bereits verwendet. Aus Sicherheitsgründen funktioniert jeder QR-Code nur einmal.',
     'srv_qr.err_expired' => 'Der Anmeldecode ist abgelaufen. Bitte fordern Sie einen neuen QR-Code oder Einladungslink an.',
+    'srv_qr.err_email_link_blocked' => 'Dieses Konto erfordert Zwei-Faktor-Authentifizierung oder Single Sign-On. Melden Sie sich im Web an und scannen Sie den QR-Code unter Mein Telefon.',
     'srv_invite.lbl_extension' => 'Ihre Nebenstelle',
     'srv_invite.lbl_username' => 'Benutzername',
     'srv_invite.lbl_email' => 'E-Mail',

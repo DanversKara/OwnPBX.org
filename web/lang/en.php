@@ -3749,6 +3749,7 @@ return [
     'srv_qr.err_invalid' => 'Invalid QR code! Please create a new QR code in the web portal.',
     'srv_qr.err_used' => 'This QR code was already used. For security, each QR code works only once.',
     'srv_qr.err_expired' => 'The sign-in code has expired. Please request a new QR code or invitation link.',
+    'srv_qr.err_email_link_blocked' => 'This account needs two-factor authentication or single sign-on. Sign in on the web and scan the QR code under My Phone.',
     'srv_invite.lbl_extension' => 'Your extension',
     'srv_invite.lbl_username' => 'Username',
     'srv_invite.lbl_email' => 'E-mail',

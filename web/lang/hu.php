@@ -3379,6 +3379,7 @@ return [
     'srv_qr.err_invalid' => 'Érvénytelen QR-kód! Kérjük, hozzon létre új QR-kódot a webportálon.',
     'srv_qr.err_used' => 'Ezt a QR-kódot már felhasználták. Biztonsági okokból minden QR-kód csak egyszer működik.',
     'srv_qr.err_expired' => 'A bejelentkezési kód lejárt. Kérjen új QR-kódot vagy meghívó hivatkozást.',
+    'srv_qr.err_email_link_blocked' => 'Ez a fiók kétlépcsős azonosítást vagy egyszeri bejelentkezést (SSO) igényel. Jelentkezzen be weben, és olvassa be a QR-kódot a Saját telefon menüpontban.',
     'srv_invite.lbl_extension' => 'Az Ön melléke',
     'srv_invite.lbl_username' => 'Felhasználónév',
     'srv_invite.lbl_email' => 'E-mail',

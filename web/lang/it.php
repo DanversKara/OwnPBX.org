@@ -3379,6 +3379,7 @@ return [
     'srv_qr.err_invalid' => 'Codice QR non valido! Crei un nuovo codice QR nel portale web.',
     'srv_qr.err_used' => 'Questo codice QR è già stato utilizzato. Per sicurezza, ogni codice QR funziona una sola volta.',
     'srv_qr.err_expired' => 'Il codice di accesso è scaduto. Richieda un nuovo codice QR o link di invito.',
+    'srv_qr.err_email_link_blocked' => 'Questo account richiede l\'autenticazione a due fattori o il single sign-on (SSO). Accedi via web ed esegui la scansione del codice QR in Il mio telefono.',
     'srv_invite.lbl_extension' => 'Il suo interno',
     'srv_invite.lbl_username' => 'Nome utente',
     'srv_invite.lbl_email' => 'E-mail',

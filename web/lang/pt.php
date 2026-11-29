@@ -3379,6 +3379,7 @@ return [
     'srv_qr.err_invalid' => 'Código QR inválido! Crie um novo código QR no portal web.',
     'srv_qr.err_used' => 'Este código QR já foi utilizado. Por segurança, cada código QR só funciona uma vez.',
     'srv_qr.err_expired' => 'O código de início de sessão expirou. Peça um novo código QR ou uma nova ligação de convite.',
+    'srv_qr.err_email_link_blocked' => 'Esta conta requer autenticação de dois fatores ou início de sessão único (SSO). Inicie sessão na Web e leia o código QR em O meu telefone.',
     'srv_invite.lbl_extension' => 'A sua extensão',
     'srv_invite.lbl_username' => 'Nome de utilizador',
     'srv_invite.lbl_email' => 'E-mail',

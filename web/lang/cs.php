@@ -3379,6 +3379,7 @@ return [
     'srv_qr.err_invalid' => 'Neplatný QR kód! Vytvořte prosím nový QR kód ve webovém portálu.',
     'srv_qr.err_used' => 'Tento QR kód již byl použit. Z bezpečnostních důvodů funguje každý QR kód pouze jednou.',
     'srv_qr.err_expired' => 'Platnost přihlašovacího kódu vypršela. Vyžádejte si prosím nový QR kód nebo pozvánku.',
+    'srv_qr.err_email_link_blocked' => 'Tento účet vyžaduje dvoufázové ověření nebo jednotné přihlášení (SSO). Přihlaste se přes web a naskenujte QR kód v sekci Můj telefon.',
     'srv_invite.lbl_extension' => 'Vaše linka',
     'srv_invite.lbl_username' => 'Uživatelské jméno',
     'srv_invite.lbl_email' => 'E-mail',
