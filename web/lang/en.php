@@ -3654,6 +3654,7 @@ return [
     'mobile_api.google_otp_enabled' => 'Two-step verification is on for this account. Sign in with username, password and verification code.',
     'mobile_api.google_no_match' => 'No OwnPBX extension user matches your Google account (%s).',
     'mobile_api.brand_sub_default' => 'Communication System',
+    'ptt.err_unknown_availability' => 'That is not an availability setting.',
     'mobile_api.unauthorized' => 'Unauthorized! Invalid or expired session token.',
     'mobile_api.no_extension_for_user' => 'No extension number found for this user.',
     'roles.system.admin' => 'Admin',
