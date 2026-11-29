@@ -41,6 +41,7 @@ class QueueController extends BaseController
             'legacy_managers' => $legacy_managers,
             'moh_classes' => $moh_classes,
             'announcements' => IvrRepository::activeAnnouncements(),
+            'survey_stats' => QueueService::surveyStats(30),
         ], ['title' => $page_title] + $notices);
     }
 }

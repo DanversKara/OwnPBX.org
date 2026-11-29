@@ -389,6 +389,17 @@ function __syncGeneralDialplanBody() {
     $conf .= " same => n,Playback(ss-noservice)\n";
     $conf .= " same => n,Hangup()\n\n";
 
+    // After-call survey of a queue (DialplanDestinationBuilder): the agent hung up, the caller
+    // rates the call 1-5 with a key. ARG1 the queue, ARG2 the question (an announcement).
+    // The agent is the extension in MEMBERINTERFACE (Local/<ext>@from-internal-pbx/n).
+    $conf .= "[sub-queue-survey]\n";
+    $conf .= "exten => s,1,Set(LOCAL(agent)=\${FILTER(0-9,\${CUT(MEMBERINTERFACE,@,1)})})\n";
+    $conf .= " same => n,Read(QSCORE,\${ARG2},1,,2,6)\n";
+    $conf .= " same => n,GotoIf(\$[\"\${FILTER(1-5,\${QSCORE})}\" = \"\"]?done)\n";
+    $conf .= " same => n,Set(LOCAL(r)=\${CURL(http://127.0.0.1/api/queue_survey.php?q=\${ARG1}&a=\${agent}&s=\${QSCORE}&u=\${UNIQUEID}&c=\${FILTER(0-9,\${CALLERID(num)})})})\n";
+    $conf .= " same => n,Playback(auth-thankyou)\n";
+    $conf .= " same => n(done),Return()\n\n";
+
     $conf .= "[aipbx-callback-answered]\n";
     $conf .= "exten => s,1,Set(CHANNEL(hangup_handler_push)=aipbx-callback-finished,s,1(\${ARG1},\${ARG2},\${EPOCH}))\n";
     $conf .= " same => n,Return()\n\n";
