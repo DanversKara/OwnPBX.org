@@ -277,7 +277,7 @@ final class WebWidgetTest extends TestCase
         $this->assertStringContainsString('Set(WIDGET_DOMAIN=${CUT(WIDGET_RES,|,3)})', $conf);
         $this->assertStringContainsString('Set(CALLERID(name)=${IF($["${WIDGET_NAME}" != ""]?${WIDGET_NAME} (web):', $conf);
         $this->assertStringContainsString('${IF($["${WIDGET_DOMAIN}" != ""]? (${WIDGET_DOMAIN}):)}', $conf);
-        $this->assertStringContainsString('PJSIP_DIAL_CONTACTS(' . self::EXT, $conf);
+        $this->assertStringContainsString('DIALPLAN_EXISTS(from-internal-pbx-ortak,' . self::EXT . ',1)}]?from-internal-pbx-ortak,' . self::EXT . ',1', $conf);
         $this->assertStringNotContainsString("Sales, \"web\"", $conf, 'name is cleaned for the dialplan');
 
         // The endpoint's context holds nothing but the token check.
