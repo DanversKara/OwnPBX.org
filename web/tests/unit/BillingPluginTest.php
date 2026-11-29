@@ -80,7 +80,10 @@ final class BillingPluginTest extends TestCase
     public function testOutboundRoutesAskBillingBeforeEveryTrunkDial(): void
     {
         $src = (string) file_get_contents(dirname(__DIR__, 2) . '/src/sync/SyncOutboundDialplan.php');
-        $dials = preg_match_all('/n,Dial\(PJSIP\/\\\\\$\{AIPBX_TRUNK_DIAL\}@[^\n]*\\\\\$\{BILL_OPT\}\)/', $src);
+        // Since 1.75.116 the callback U() hook follows ${BILL_OPT} on the same
+        // Dial() line, so the billing limit is asserted by presence, not by
+        // being the last option before the closing paren.
+        $dials = preg_match_all('/n,Dial\(PJSIP\/\\\\\$\{AIPBX_TRUNK_DIAL\}@[^\n]*\\\\\$\{BILL_OPT\}/', $src);
         $this->assertSame(2, $dials, 'both trunk Dial() lines carry the billing limit');
         $this->assertSame(2, preg_match_all('/Gosub\(sub-billing-gate,s,1\(/', $src));
     }
