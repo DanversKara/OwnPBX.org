@@ -84,6 +84,27 @@ Leave alone, because things outside this repository depend on them: `/opt/aipbx`
 `aipbx-*` program names, the encryption key label, the `aipbx://` link the phone app opens,
 and the webhook headers.
 
+## Standing decisions: upstream work this fork does not take
+
+Decided by the owner. They are settled, not open questions, and a later sync does not reopen
+them. If upstream keeps developing either one, that is not a reason to revisit it.
+
+**The LDAP directory server** (`chat/ldap.go` and its `go-ldap`, `gldap`, `go-asn1-ber` and
+NTLM dependencies). Declined 2026-11-29. Two reasons, the first sufficient on its own:
+`loadLdapEntries()` selects every active user on the box — extension, full name, email — with
+no owner or tenant filter, so enabling it would publish every tenant's user list to anyone who
+can bind. That contradicts the per-tenant ownership the rest of this fork is built on. Second,
+it listens on `:389` unencrypted on all interfaces by default, with LDAPS only where an
+`ldap.crt`/`ldap.key` pair happens to exist, so bind passwords — the same ones as portal
+accounts — cross the network in the clear. The feature's purpose is desk-phone address books.
+If that is ever wanted here, build a per-tenant directory scoped the way everything else is,
+over LDAPS only; do not merge the flat one.
+
+**Cloud speech to text.** Declined 2026-11-29. Upstream dropped `vosk` and `ctranslate2` from
+`ai/requirements.txt` and moved speech to text and the language models to cloud services,
+which sends call audio off the box. Local transcription stays. Keep `ai/` on this fork's
+footing and do not let a dependency-tidying commit carry this in by the side door.
+
 ## Syncing
 
 A sync brings in third-party code at scale, so it is a supply-chain event and
