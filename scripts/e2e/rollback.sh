@@ -8,6 +8,15 @@
 # written just before the update still there.
 #
 # Replaces the container's origin for the run and puts it back.
+#
+# The updater fetches release tags from AIPBX_UPDATE_REPO (the fork's published
+# URL since 1.73.2), NOT from the local origin, so the fake release is pointed
+# at with that override — the same mechanism scripts/e2e/log_security.py uses
+# for its dead-source check. Without it the updater exits "Release not found"
+# before attempting anything, and the checks below pass vacuously (nothing
+# happened) except the two that need the updater to have run: the tree check
+# then reports whatever the install left dirty, and the status file was never
+# written at all on a fresh box.
 set -uo pipefail
 INSTALL_DIR="${INSTALL_DIR:-/opt/aipbx}"
 PASS=0; FAIL=0
@@ -56,7 +65,11 @@ PHP
 git_in remote set-url origin "$WORK/origin.git"
 db "INSERT INTO sys_settings (setting_key, setting_value) VALUES ('e2e_rollback_marker', 'kept') ON DUPLICATE KEY UPDATE setting_value = 'kept'"
 
-aipbx-update --to v99.0.0 --yes --allow-calls > "$WORK/update.log" 2>&1
+# Anything already dirty here predates the update; the clean check below
+# reports it so a failure names the file instead of just failing.
+DIRTY_BEFORE="$(git_in status --porcelain --untracked-files=no)"
+
+AIPBX_UPDATE_REPO="$WORK/origin.git" aipbx-update --to v99.0.0 --yes --allow-calls > "$WORK/update.log" 2>&1
 code=$?
 if [[ $code -ne 0 ]]; then pass "the bad release is refused (exit $code)"; else fail "the bad release is refused" "aipbx-update exited 0"; fi
 
@@ -66,7 +79,14 @@ now_version="$(tr -d '[:space:]' < "$INSTALL_DIR/VERSION")"
 if [[ "$now_version" == "$BEFORE_VERSION" ]]; then pass "VERSION is $BEFORE_VERSION"; else fail "VERSION is $BEFORE_VERSION" "it is $now_version"; fi
 if [[ "$(db "SHOW TABLES LIKE 'e2e_rollback_probe'")" == "" ]]; then pass "the new release's table is gone"; else fail "the new release's table is gone"; fi
 if [[ "$(db "SELECT setting_value FROM sys_settings WHERE setting_key = 'e2e_rollback_marker'")" == "kept" ]]; then pass "the database has its data"; else fail "the database has its data"; fi
-if [[ -z "$(git_in status --porcelain --untracked-files=no)" ]]; then pass "rollback leaves managed code clean"; else fail "rollback leaves managed code clean"; fi
+dirty_after="$(git_in status --porcelain --untracked-files=no)"
+if [[ -z "$dirty_after" ]]; then
+    pass "rollback leaves managed code clean"
+else
+    detail="$(printf '%s' "$dirty_after" | head -10 | tr '\n' ';')"
+    [[ -n "$DIRTY_BEFORE" ]] && detail="was already dirty before the update; $detail"
+    fail "rollback leaves managed code clean" "$detail"
+fi
 if [[ -n "$KEY_BEFORE" ]]; then
     if [[ "$(sha256sum /var/lib/aipbx/settings.key 2>/dev/null || true)" == "$KEY_BEFORE" ]]; then
         pass "rollback preserves the settings encryption key"
