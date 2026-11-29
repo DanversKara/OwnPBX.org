@@ -6203,4 +6203,7 @@ Telefonunuz çaldırılacak.',
     'webhooks.help_body' => 'PBX olaylarını girdiğiniz adreslere gönderir, böylece diğer sistemler bunlara göre işlem yapabilir. Gönderilmeyi bekleyen olaylar aşağıdaki kuyrukta listelenir.',
     'plugins.voicemail_transcription_help' => 'Sesli mesaj transkripsiyonunu Yapay Zeka → Bulut servisleri → Sesli mesaj altından etkinleştirin. Bu sayfa tamamlanan transkriptleri kullanır; özetlerini özelleştirmek için yukarıdaki isteğe bağlı LLM\'yi yapılandırın.',
     'privacy.field_record_outbound' => 'Giden aramaları kaydet (gelen, kuyruk ve çağrı grubu kaydı her rota, kuyruk ve grup için ayrı ayarlanır)',
+    'sidebar.item_sign_in_settings' => 'Giriş',
+    'sign_in_settings.title' => 'Giriş',
+    'sign_in_settings.desc' => 'Herkesin portala nasıl giriş yapacağı: giriş sayfasındaki kontrol, bir hesap yeni bir adresten giriş yaptığında gönderilen e-posta ve yalnızca kimlik sağlayıcı üzerinden giriş. Kendi iki faktörlü girişiniz ve Passkey anahtarlarınız hesabınızın Güvenlik sayfasındadır.',
 ];

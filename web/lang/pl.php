@@ -6170,4 +6170,7 @@ Telefon zadzwoni.',
     'phone_keys.help_body' => 'Wybierz działanie programowalnych klawiszy telefonu. Telefon pobierze je przy kolejnym wczytaniu swoich ustawień.',
     'webhooks.help_body' => 'Wysyła zdarzenia PBX na wprowadzone adresy, dzięki czemu inne systemy mogą na nie reagować. Zdarzenia oczekujące na wysłanie są wymienione w poniższej kolejce.',
     'privacy.field_record_outbound' => 'Nagrywaj połączenia wychodzące (nagrywanie połączeń przychodzących, kolejek i grup dzwonienia ustawia się na każdej trasie, kolejce i grupie)',
+    'sidebar.item_sign_in_settings' => 'Logowanie',
+    'sign_in_settings.title' => 'Logowanie',
+    'sign_in_settings.desc' => 'Sposób logowania się wszystkich do portalu: weryfikacja na stronie logowania, wiadomość e-mail po zalogowaniu na konto z nowego adresu oraz logowanie wyłącznie przez dostawcę tożsamości. Własne uwierzytelnianie dwuskładnikowe i klucze dostępu znajdują się na stronie Bezpieczeństwo Twojego konta.',
 ];

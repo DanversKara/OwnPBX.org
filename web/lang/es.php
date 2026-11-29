@@ -6170,4 +6170,7 @@ Su teléfono sonará.',
     'phone_keys.help_body' => 'Elija qué hacen las teclas programables de un teléfono. El teléfono las recibe la próxima vez que carga su configuración.',
     'webhooks.help_body' => 'Envía eventos de la PBX a las direcciones que introduzca, para que otros sistemas puedan actuar sobre ellos. Los eventos pendientes de envío se muestran en la cola a continuación.',
     'privacy.field_record_outbound' => 'Grabar llamadas salientes (la grabación de llamadas entrantes, colas y grupos de timbre se configura en cada ruta, cola y grupo)',
+    'sidebar.item_sign_in_settings' => 'Inicio de sesión',
+    'sign_in_settings.title' => 'Inicio de sesión',
+    'sign_in_settings.desc' => 'Cómo inicia sesión todo el mundo en el portal: la comprobación en la página de inicio de sesión, un correo electrónico cuando una cuenta inicia sesión desde una nueva dirección y el inicio de sesión únicamente mediante su proveedor de identidad. Su propio inicio de sesión de dos factores y sus Passkeys están en la página de Seguridad de su cuenta.',
 ];

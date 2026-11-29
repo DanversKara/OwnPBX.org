@@ -6170,4 +6170,7 @@ Telefonen din vil ringe.',
     'phone_keys.help_body' => 'Velg hva de programmerbare tastene på en telefon skal gjøre. Telefonen mottar dem neste gang den laster inn innstillingene sine.',
     'webhooks.help_body' => 'Sender PBX-hendelser til adressene du oppgir, slik at andre systemer kan handle på dem. Hendelser som venter på å bli sendt, er oppført i køen nedenfor.',
     'privacy.field_record_outbound' => 'Ta opp utgående anrop (opptak for innkommende anrop, køer og ringegrupper angis på hver rute, kø og gruppe)',
+    'sidebar.item_sign_in_settings' => 'Innlogging',
+    'sign_in_settings.title' => 'Innlogging',
+    'sign_in_settings.desc' => 'Hvordan alle logger inn i portalen: sjekken på innloggingssiden, en e-post når en konto logger inn fra en ny adresse, og innlogging bare via identitetsleverandøren. Din egen tofaktorinnlogging og dine passnøkler finner du under kontoens Sikkerhet-side.',
 ];

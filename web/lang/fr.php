@@ -6170,4 +6170,7 @@ Votre téléphone va sonner.',
     'phone_keys.help_body' => 'Choisissez ce que font les touches programmables d\'un téléphone. Le téléphone les recevra lors du prochain chargement de ses paramètres.',
     'webhooks.help_body' => 'Envoie les événements du PBX aux adresses que vous saisissez, afin que d\'autres systèmes puissent agir en conséquence. Les événements en attente d\'envoi sont listés dans la file d\'attente ci-dessous.',
     'privacy.field_record_outbound' => 'Enregistrer les appels sortants (l\'enregistrement des appels entrants, files d\'attente et groupes de sonnerie est défini sur chaque route, file et groupe)',
+    'sidebar.item_sign_in_settings' => 'Connexion',
+    'sign_in_settings.title' => 'Connexion',
+    'sign_in_settings.desc' => 'Comment chacun se connecte au portail : la vérification sur la page de connexion, un e-mail lorsqu\'un compte se connecte depuis une nouvelle adresse, et la connexion uniquement via votre fournisseur d\'identité. Votre propre connexion à deux facteurs et vos clés d\'accès se trouvent sur la page Sécurité de votre compte.',
 ];

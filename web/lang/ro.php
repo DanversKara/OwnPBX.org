@@ -6170,4 +6170,7 @@ Telefonul dvs. va suna.',
     'phone_keys.help_body' => 'Alegeți funcțiile tastelor programabile ale unui telefon. Telefonul le preia la următoarea încărcare a setărilor sale.',
     'webhooks.help_body' => 'Trimite evenimentele din PBX către adresele introduse, astfel încât alte sisteme să poată acționa pe baza lor. Evenimentele în așteptarea trimiterii sunt listate în coada de mai jos.',
     'privacy.field_record_outbound' => 'Înregistrează apelurile efectuate (înregistrarea apelurilor primite, a cozilor și a grupurilor de apelare se setează pe fiecare rută, coadă și grup)',
+    'sidebar.item_sign_in_settings' => 'Autentificare',
+    'sign_in_settings.title' => 'Autentificare',
+    'sign_in_settings.desc' => 'Modul în care toată lumea se autentifică în portal: verificarea de pe pagina de autentificare, un e-mail atunci când un cont se autentifică de la o adresă nouă și autentificarea doar prin furnizorul dvs. de identitate. Propria autentificare în doi pași și propriile Passkey-uri se află în pagina Securitate a contului dvs.',
 ];

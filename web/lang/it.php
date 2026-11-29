@@ -6170,4 +6170,7 @@ Il suo telefono squillerà.',
     'phone_keys.help_body' => 'Scegli le funzioni dei tasti programmabili di un telefono. Il telefono le riceverà al successivo caricamento delle impostazioni.',
     'webhooks.help_body' => 'Invia gli eventi del PBX agli indirizzi inseriti, in modo che altri sistemi possano elaborarli. Gli eventi in attesa di invio sono elencati nella coda sottostante.',
     'privacy.field_record_outbound' => 'Registra le chiamate in uscita (la registrazione di chiamate in ingresso, code e gruppi di suoneria si imposta su ogni rotta, coda e gruppo)',
+    'sidebar.item_sign_in_settings' => 'Accesso',
+    'sign_in_settings.title' => 'Accesso',
+    'sign_in_settings.desc' => 'Come tutti accedono al portale: la verifica nella pagina di accesso, un\'e-mail quando un account accede da un nuovo indirizzo e l\'accesso esclusivamente tramite il proprio provider di identità. L\'accesso a due fattori e le passkey personali si trovano nella pagina Sicurezza del proprio account.',
 ];

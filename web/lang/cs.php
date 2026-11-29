@@ -6170,4 +6170,7 @@ Váš telefon zazvoní.',
     'phone_keys.help_body' => 'Zvolte funkci programovatelných kláves telefonu. Telefon je převezme při příštím načtení svého nastavení.',
     'webhooks.help_body' => 'Odesílá události ústředny na zadané adresy, aby na ně mohly reagovat jiné systémy. Události čekající na odeslání jsou uvedeny ve frontě níže.',
     'privacy.field_record_outbound' => 'Nahrávat odchozí hovory (nahrávání příchozích hovorů, front a vyzváněcích skupin se nastavuje u každé trasy, fronty a skupiny)',
+    'sidebar.item_sign_in_settings' => 'Přihlášení',
+    'sign_in_settings.title' => 'Přihlášení',
+    'sign_in_settings.desc' => 'Jak se všichni přihlašují do portálu: kontrola na přihlašovací stránce, e-mail při přihlášení k účtu z nové adresy a přihlašování pouze přes vašeho poskytovatele identity. Vaše vlastní dvoufázové přihlašování a přístupové klíče (passkeys) najdete na stránce Zabezpečení vašeho účtu.',
 ];

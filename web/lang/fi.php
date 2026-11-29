@@ -6170,4 +6170,7 @@ Puhelimesi soi.',
     'phone_keys.help_body' => 'Valitse, mitä puhelimen ohjelmoitavat näppäimet tekevät. Puhelin ottaa ne käyttöön seuraavan kerran asetuksia ladatessaan.',
     'webhooks.help_body' => 'Lähettää PBX-tapahtumia antamiisi osoitteisiin, jotta muut järjestelmät voivat reagoida niihin. Lähetystä odottavat tapahtumat on lueteltu alla olevassa jonossa.',
     'privacy.field_record_outbound' => 'Tallenna lähtevät puhelut (saapuvien puheluiden, jonojen ja soitonryhmien tallennus asetetaan kunkin reitin, jonon ja ryhmän kohdalla)',
+    'sidebar.item_sign_in_settings' => 'Kirjautuminen',
+    'sign_in_settings.title' => 'Kirjautuminen',
+    'sign_in_settings.desc' => 'Miten kaikki kirjautuvat portaaliin: kirjautumissivun tarkistus, sähköposti-ilmoitus kun tilille kirjaudutaan uudesta osoitteesta sekä kirjautuminen vain identiteetintarjoajasi kautta. Oma kaksivaiheinen kirjautumisesi ja pääsyavaimesi ovat tilisi Suojaus-sivulla.',
 ];

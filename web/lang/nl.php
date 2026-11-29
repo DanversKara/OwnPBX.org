@@ -6170,4 +6170,7 @@ Je telefoon gaat over.',
     'phone_keys.help_body' => 'Kies wat de programmeerbare toetsen van een telefoon doen. De telefoon ontvangt ze de volgende keer dat deze zijn instellingen laadt.',
     'webhooks.help_body' => 'Verzendt PBX-gebeurtenissen naar de adressen die je invoert, zodat andere systemen erop kunnen reageren. Gebeurtenissen die wachten op verzending staan in de onderstaande wachtrij.',
     'privacy.field_record_outbound' => 'Uitgaande gesprekken opnemen (opname voor inkomende gesprekken, wachtrijen en belgroepen wordt per route, wachtrij en groep ingesteld)',
+    'sidebar.item_sign_in_settings' => 'Inloggen',
+    'sign_in_settings.title' => 'Inloggen',
+    'sign_in_settings.desc' => 'Hoe iedereen inlogt op het portaal: de controle op de inlogpagina, een e-mail wanneer een account vanaf een nieuw adres inlogt en alleen inloggen via je identiteitsprovider. Je eigen tweestapsverificatie en passkeys staan op de pagina Beveiliging van je account.',
 ];

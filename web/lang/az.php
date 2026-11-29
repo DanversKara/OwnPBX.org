@@ -6170,4 +6170,7 @@ Telefonunuz çalacaq.',
     'phone_keys.help_body' => 'Telefonun proqramlaşdırıla bilən düymələrinin nə etdiyini seçin. Telefon parametrlərini növbəti dəfə yükləyəndə onları əldə edir.',
     'webhooks.help_body' => 'PBX hadisələrini daxil etdiyiniz ünvanlara göndərir ki, digər sistemlər onlara uyğun hərəkət edə bilsin. Göndərilməyi gözləyən hadisələr aşağıdakı növbədə sadalanır.',
     'privacy.field_record_outbound' => 'Gedən zəngləri yaz (gələn, növbə və zəng qrupu yazısı hər marşrut, növbə və qrupda təyin olunur)',
+    'sidebar.item_sign_in_settings' => 'Giriş',
+    'sign_in_settings.title' => 'Giriş',
+    'sign_in_settings.desc' => 'Hər kəsin portala necə daxil olması: giriş səhifəsindəki yoxlama, hesab yeni ünvandan daxil olduqda e-poçt bildirişi və yalnız identiklik provayderi vasitəsilə daxil olma. Öz ikifaktorlu girişiniz və passkey-ləriniz hesabınızın Təhlükəsizlik səhifəsindədir.',
 ];

@@ -6170,4 +6170,7 @@ Vaš će telefon zazvoniti.',
     'phone_keys.help_body' => 'Odaberite što rade programabilne tipke telefona. Telefon ih preuzima pri sljedećem učitavanju svojih postavki.',
     'webhooks.help_body' => 'Šalje PBX događaje na adrese koje unesete kako bi drugi sustavi mogli reagirati na njih. Događaji koji čekaju na slanje navedeni su u redu čekanja u nastavku.',
     'privacy.field_record_outbound' => 'Snimaj odlazne pozive (snimanje dolaznih poziva, redova čekanja i grupa zvonjenja postavlja se na svakoj ruti, redu i grupi)',
+    'sidebar.item_sign_in_settings' => 'Prijava',
+    'sign_in_settings.title' => 'Prijava',
+    'sign_in_settings.desc' => 'Kako se svi prijavljuju na portal: provjera na stranici za prijavu, e-pošta kada se račun prijavi s nove adrese i prijava samo putem vašeg pružatelja identiteta. Vaša vlastita dvofaktorska prijava i passkeyevi nalaze se na stranici Sigurnost vašeg računa.',
 ];

@@ -6170,4 +6170,7 @@ A telefonja csörögni fog.',
     'phone_keys.help_body' => 'Válassza ki, mit tegyenek a telefon programozható gombjai. A telefon a beállításai következő betöltésekor veszi át őket.',
     'webhooks.help_body' => 'PBX-eseményeket küld a megadott címekre, így más rendszerek reagálhatnak rájuk. A küldésre váró események az alábbi várólistában szerepelnek.',
     'privacy.field_record_outbound' => 'Kimenő hívások rögzítése (a bejövő hívások, várólisták és csengőcsoportok rögzítése minden útvonalon, várólistán és csoporton külön állítható be)',
+    'sidebar.item_sign_in_settings' => 'Bejelentkezés',
+    'sign_in_settings.title' => 'Bejelentkezés',
+    'sign_in_settings.desc' => 'Hogyan jelentkezik be mindenki a portálra: a bejelentkezési oldalon lévő ellenőrzés, e-mail értesítés új címről történő bejelentkezéskor, valamint a kizárólag identitásszolgáltatón keresztüli bejelentkezés. Saját kétlépcsős bejelentkezése és passkey-ei a fiókja Biztonság oldalán találhatók.',
 ];

@@ -6170,4 +6170,7 @@ Ihr Telefon wird klingeln.',
     'phone_keys.help_body' => 'Legen Sie fest, was die programmierbaren Tasten eines Telefons tun. Das Telefon übernimmt sie beim nächsten Laden seiner Einstellungen.',
     'webhooks.help_body' => 'Sendet PBX-Ereignisse an die von Ihnen eingegebenen Adressen, damit andere Systeme darauf reagieren können. Zum Senden ausstehende Ereignisse sind unten in der Warteschlange aufgeführt.',
     'privacy.field_record_outbound' => 'Ausgehende Anrufe aufzeichnen (die Aufzeichnung für eingehende Anrufe, Warteschlangen und Rufgruppen wird je Route, Warteschlange und Gruppe festgelegt)',
+    'sidebar.item_sign_in_settings' => 'Anmeldung',
+    'sign_in_settings.title' => 'Anmeldung',
+    'sign_in_settings.desc' => 'Wie sich alle am Portal anmelden: die Sicherheitsüberprüfung auf der Anmeldeseite, eine E-Mail bei Anmeldung eines Kontos von einer neuen Adresse sowie die Anmeldung ausschließlich über Ihren Identity-Provider. Ihre eigene Zwei-Faktor-Anmeldung und Ihre Passkeys finden Sie auf der Seite Sicherheit Ihres Kontos.',
 ];
