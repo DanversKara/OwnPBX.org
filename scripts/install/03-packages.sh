@@ -29,6 +29,8 @@ PACKAGES=(
   php-bcmath
   php-zip
   php-odbc
+  # External databases (Integration -> Database Connections) offer PostgreSQL too.
+  php-pgsql
   unixodbc
   odbc-mariadb
   composer

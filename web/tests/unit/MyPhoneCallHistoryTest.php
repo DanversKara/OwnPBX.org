@@ -151,6 +151,22 @@ final class MyPhoneCallHistoryTest extends TestCase
     }
 
     /** #10: a user hides calls from their own list; the CDR rows stay. */
+    public function testAGroupCallFromTheChatIsNotListedAsANumberToCallBack(): void
+    {
+        $db = getDB();
+        $ins = $db->prepare("INSERT INTO asteriskcdr
+            (calldate, clid, src, dst, dcontext, channel, dstchannel, lastapp, lastdata, duration, billsec, disposition, linkedid, uniqueid, userfield)
+            VALUES (NOW(), '\"Alice\" <3002>', '3002', ?, 'from-internal-pbx', 'PJSIP/3002-mob-webrtc-0000aa01', ?, ?, ?, 40, 40, 'ANSWERED', ?, ?, '')");
+        $ins->execute(['cc123456789012', '', 'ConfBridge', 'chat123456789012', 'test-myphone-cc-1', 'test-myphone-cc-1']);
+        $ins->execute(['3001', 'PJSIP/3001-sip-0000aa02', 'Dial', 'PJSIP/3001-sip', 'test-myphone-cc-2', 'test-myphone-cc-2']);
+
+        $numbers = array_column(MyPhoneRepository::getRecentCalls('3002', null, null, 50), 'party');
+        $this->assertContains('3001', $numbers);
+        foreach ($numbers as $n) {
+            $this->assertStringNotContainsString('123456789012', (string) $n);
+        }
+    }
+
     public function testHiddenAndClearedCallsLeaveTheListButNotTheCdr(): void
     {
         $db = getDB();
@@ -178,6 +194,21 @@ final class MyPhoneCallHistoryTest extends TestCase
         } finally {
             $db->exec("DELETE FROM sys_call_history_hidden WHERE user_id = $uid");
             $db->exec("UPDATE sys_users SET call_history_cleared_at = NULL WHERE id = $uid");
+        }
+    }
+
+    public function testFaxExtensionsAreLeftOutOfTheDirectory(): void
+    {
+        $db = getDB();
+        $db->prepare("INSERT INTO sys_users (username, password_hash, full_name, role, extension, extension_type, is_active) VALUES (?, ?, ?, ?, ?, 'fax', 1)")
+            ->execute(['myphone_test_fax', password_hash('Test1234!', PASSWORD_BCRYPT), 'Fax Machine', 'user', '3009']);
+        $faxId = (int)$db->lastInsertId();
+        try {
+            $exts = array_column(MyPhoneRepository::getInternalDirectory(), 'extension');
+            $this->assertContains('3001', $exts);
+            $this->assertNotContains('3009', $exts);
+        } finally {
+            $db->exec("DELETE FROM sys_users WHERE id = $faxId");
         }
     }
 }
