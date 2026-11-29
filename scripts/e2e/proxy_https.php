@@ -58,8 +58,12 @@ function proxySave(bool $enabled, string $trusted, bool $expectSuccess = true): 
 try {
     $username = 'e2e_proxy_' . bin2hex(random_bytes(6));
     $password = bin2hex(random_bytes(24));
-    $db->prepare("INSERT INTO sys_users (username, password_hash, full_name, role, is_active, must_reset_password) VALUES (?, ?, 'E2E proxy test', 'admin', 1, 0)")
-        ->execute([$username, password_hash($password, PASSWORD_DEFAULT)]);
+    // Admins complete a third sign-in step (the admin PIN) after the
+    // password, so the temporary admin needs a PIN hash too — otherwise
+    // /login leaves the session pending and /reverse-proxy redirects.
+    $pin = (string) random_int(100000, 999999);
+    $db->prepare("INSERT INTO sys_users (username, password_hash, full_name, role, is_active, must_reset_password, admin_pin_hash) VALUES (?, ?, 'E2E proxy test', 'admin', 1, 0, ?)")
+        ->execute([$username, password_hash($password, PASSWORD_DEFAULT), password_hash($pin, PASSWORD_DEFAULT)]);
     $userId = (int) $db->lastInsertId();
     [, $page] = proxyRequest('https://' . $domain . '/login', session: true);
     if (!preg_match('/name="csrf_token" value="([^"]+)"/', $page, $csrf)
@@ -68,6 +72,15 @@ try {
     }
     proxyRequest('https://' . $domain . '/login', post: ['csrf_token' => $csrf[1],
         'username' => $username, 'password' => $password, 'captcha_answer' => (int)$captcha[1] + (int)$captcha[2]], session: true);
+    // Third sign-in step: the admin PIN. The session has no user_id until
+    // this succeeds, and the PIN also makes sudo-mode fresh for the
+    // admin-only pages below (reverse-proxy maps to the 'phones' module).
+    [, $page] = proxyRequest('https://' . $domain . '/login-pin', session: true);
+    if (!preg_match('/name="csrf_token" value="([^"]+)"/', $page, $pinCsrf)) {
+        throw new RuntimeException('Could not read admin PIN challenge');
+    }
+    proxyRequest('https://' . $domain . '/login-pin', post: ['csrf_token' => $pinCsrf[1],
+        'admin_pin' => $pin], session: true);
     [$code, $page] = proxyRequest('https://' . $domain . '/reverse-proxy', session: true);
     proxyCheck($code === 200 && str_contains($page, 'proxy_trusted_proxies'), 'temporary admin can configure proxy policy');
 
