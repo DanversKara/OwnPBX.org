@@ -6138,6 +6138,7 @@ return [
     'netcfg.live_note' => 'Цей інтерфейс належить іншій службі, як-от Docker, LXD або тунель. Зміна застосовується зараз, але її власник може відновити власні налаштування після перезапуску.',
     'netcfg.confirmed_moved' => 'Адресу збережено. Файли телефонів, налаштування та сертифікат перенесено з %1$s на %2$s.',
     'dashboard.restart' => 'Перезапустити',
+    'dashboard.restart_service' => 'Перезапустити %s',
     'dashboard.confirm_restart' => 'Перезапустити %s?',
     'dashboard.svc_state_on' => 'Працює',
     'dashboard.svc_state_off' => 'Вимкнено',
