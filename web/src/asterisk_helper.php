@@ -98,7 +98,9 @@ class AsteriskHelper {
         if ($real === []) {
             return false;
         }
-        return (bool) preg_match('/no such command|not found|unable to|error|failed|invalid|usage:/i', implode("\n", $real));
+        // "You don't have permissions to run ...": a command the CLI allow-list refuses for this
+        // user (cli_permissions.conf) did nothing, so it must not count as done.
+        return (bool) preg_match("/no such command|not found|unable to|error|failed|invalid|usage:|don't have permissions to run/i", implode("\n", $real));
     }
 
     /**
