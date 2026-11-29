@@ -70,11 +70,29 @@ try {
         $missed = (int) $missedStmt->fetchColumn();
         $missedTotal += $missed;
 
+        /*
+         * Members with their names, so the handset's roster reads as people rather than
+         * extension numbers. LEFT JOIN, not JOIN: a participant whose user row has gone
+         * must still appear on the channel - dropping them would quietly shrink the roster
+         * and make the list disagree with who actually receives a transmission.
+         */
         $memberStmt = $db->prepare(
-            'SELECT extension FROM chat_participants WHERE conversation_id = ? AND left_at IS NULL'
+            'SELECT p.extension, COALESCE(NULLIF(u.full_name, \'\'), u.username, p.extension) AS name
+               FROM chat_participants p
+               LEFT JOIN sys_users u ON u.extension = p.extension
+              WHERE p.conversation_id = ? AND p.left_at IS NULL'
         );
         $memberStmt->execute([$conversationId]);
-        $members = array_map('strval', $memberStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+        $members = [];
+        $memberNames = [];
+        foreach ($memberStmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $member) {
+            $ext = (string) ($member['extension'] ?? '');
+            if ($ext === '') {
+                continue;
+            }
+            $members[] = $ext;
+            $memberNames[$ext] = (string) ($member['name'] ?? $ext);
+        }
 
         $channels[] = [
             'id' => $conversationId,
@@ -82,6 +100,7 @@ try {
             'muted' => !empty($row['is_muted']),
             'missed' => $missed,
             'members' => $members,
+            'member_names' => $memberNames,
         ];
         foreach ($members as $member) {
             $roster[$member] = true;
