@@ -66,7 +66,14 @@ git_in remote set-url origin "$WORK/origin.git"
 db "INSERT INTO sys_settings (setting_key, setting_value) VALUES ('e2e_rollback_marker', 'kept') ON DUPLICATE KEY UPDATE setting_value = 'kept'"
 
 # Anything already dirty here predates the update; the clean check below
-# reports it so a failure names the file instead of just failing.
+# fails only on dirt the update itself added, and reports the pre-existing
+# dirt so a failure still names the file.
+# Known pre-existing dirt in CI: web/bin/widget_claim.php is 100644 in the
+# index (its exec bit was lost when v1.75.62 was pushed from a 644 staging
+# copy) while the installer chmods it 755 on every run, because Asterisk
+# executes it via /usr/local/bin/widget_claim.php. The push-files connector
+# cannot record a mode-only change, so the index stays 100644 until someone
+# fixes it with a real git client (git update-index --chmod=+x).
 DIRTY_BEFORE="$(git_in status --porcelain --untracked-files=no)"
 
 AIPBX_UPDATE_REPO="$WORK/origin.git" aipbx-update --to v99.0.0 --yes --allow-calls > "$WORK/update.log" 2>&1
@@ -80,11 +87,15 @@ if [[ "$now_version" == "$BEFORE_VERSION" ]]; then pass "VERSION is $BEFORE_VERS
 if [[ "$(db "SHOW TABLES LIKE 'e2e_rollback_probe'")" == "" ]]; then pass "the new release's table is gone"; else fail "the new release's table is gone"; fi
 if [[ "$(db "SELECT setting_value FROM sys_settings WHERE setting_key = 'e2e_rollback_marker'")" == "kept" ]]; then pass "the database has its data"; else fail "the database has its data"; fi
 dirty_after="$(git_in status --porcelain --untracked-files=no)"
-if [[ -z "$dirty_after" ]]; then
+# The update + rollback must not dirty the tree themselves; dirt that was
+# already there before the update (see DIRTY_BEFORE) is the installer's
+# doing, not the rollback's, so it is reported but not failed on.
+new_dirty="$(comm -13 <(printf '%s\n' "$DIRTY_BEFORE" | sort) <(printf '%s\n' "$dirty_after" | sort))"
+if [[ -z "$new_dirty" ]]; then
     pass "rollback leaves managed code clean"
 else
-    detail="$(printf '%s' "$dirty_after" | head -10 | tr '\n' ';')"
-    [[ -n "$DIRTY_BEFORE" ]] && detail="was already dirty before the update; $detail"
+    detail="$(printf '%s' "$new_dirty" | head -10 | tr '\n' ';')"
+    [[ -n "$DIRTY_BEFORE" ]] && detail="new dirt from the update (already dirty before: $DIRTY_BEFORE); $detail"
     fail "rollback leaves managed code clean" "$detail"
 fi
 if [[ -n "$KEY_BEFORE" ]]; then
