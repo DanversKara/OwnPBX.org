@@ -80,7 +80,17 @@ final class BillingPluginTest extends TestCase
     public function testOutboundRoutesAskBillingBeforeEveryTrunkDial(): void
     {
         $src = (string) file_get_contents(dirname(__DIR__, 2) . '/src/sync/SyncOutboundDialplan.php');
-        $dials = preg_match_all('/n,Dial\(PJSIP\/\\\\\$\{AIPBX_TRUNK_DIAL\}@[^\n]*\\\\\$\{BILL_OPT\}\)/', $src);
+        /*
+         * BILL_OPT has to be among the Dial options, not necessarily the last of them.
+         * The pattern used to require ${BILL_OPT} immediately before the closing bracket,
+         * so when upstream appended U(aipbx-callback-answered^...) to both trunk dials the
+         * assertion went to zero and read as "billing is no longer enforced" - which was
+         * never true: BILL_OPT was still in the options string, just no longer at the end.
+         * What matters is that every trunk Dial carries it; where it sits among the other
+         * options is Asterisk's business, and pinning that made the test fail on a change
+         * it should not have cared about.
+         */
+        $dials = preg_match_all('/n,Dial\(PJSIP\/\\\\\$\{AIPBX_TRUNK_DIAL\}@[^\n]*\\\\\$\{BILL_OPT\}[^\n]*\)/', $src);
         $this->assertSame(2, $dials, 'both trunk Dial() lines carry the billing limit');
         $this->assertSame(2, preg_match_all('/Gosub\(sub-billing-gate,s,1\(/', $src));
     }
