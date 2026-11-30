@@ -37,7 +37,9 @@ final class FollowMeTest extends TestCase
     public function testSequentialRingsTheListAfterTheExtensionWithConfirmation(): void
     {
         $d = $this->user('7951', ['followme_numbers' => '05321234567,7952', 'followme_ring_time' => 25, 'outbound_group' => 3]);
-        $this->assertStringContainsString(',15,tTb(', $d, 'the extension rings for its no-answer time first');
+        // Fork Dial line: widget-conditional T (callerXferOpt, 1.75.62), the jitterbuffer
+        // sub and the U(aipbx-callback-answered) hook — upstream expects plain ',15,tTb('.
+        $this->assertStringContainsString(',15,t${IF($["${AIPBX_WIDGET}" = "1"]?:T)}b(sub-callee-jb^s^1)U(aipbx-callback-answered^', $d, 'the extension rings for its no-answer time first');
         $this->assertSame(2, substr_count($d, 'Gosub(fm_seq_'), 'from no answer and from unreachable');
         $this->assertStringContainsString('Set(__FM_CTX=from-internal-desktop-3)', $d);
         $this->assertStringContainsString('Dial(Local/05321234567@followme-confirm/n,25,t)', $d);

@@ -116,7 +116,6 @@ return [
             ['href' => '/phones', 'icon' => 'fas fa-phone', 'label' => 'sidebar.item_phones', 'show' => $can('phones'), 'pages' => ['phones.php', 'phone_keys.php']],
             ['href' => '/phone-regions', 'icon' => 'fas fa-map-marker-alt', 'label' => 'sidebar.item_phone_regions', 'show' => $isAdmin, 'pages' => ['phone_regions.php']],
             ['href' => '/phone-logs', 'icon' => 'fas fa-scroll', 'label' => 'sidebar.item_phone_logs', 'show' => $isAdmin, 'pages' => ['phone_logs.php']],
-            ['href' => '/asterisk-logs', 'icon' => 'fas fa-file-alt', 'label' => 'sidebar.item_asterisk_logs', 'show' => $isAdmin, 'pages' => ['asterisk_logs.php']],
         ],
     ],
     [
@@ -177,6 +176,15 @@ return [
             ['href' => '/privacy', 'icon' => 'fas fa-user-lock', 'label' => 'sidebar.item_privacy', 'show' => $isAdmin, 'pages' => ['privacy.php']],
             ['href' => '/audit-log', 'icon' => 'fas fa-shield-alt', 'label' => 'sidebar.item_audit_log', 'show' => $can('audit_log'), 'pages' => ['audit_log.php']],
             ...PluginManager::dynamicSidebarItems($isAdmin, 'security'),
+        ],
+    ],
+    [
+        // Tools for a problem with calls or phones; each its own page, admin only.
+        // (Upstream 046d716's troubleshooting group — batch 9 had parked the log viewer
+        // under Provisioning, where the Roles matrix could not see the group.)
+        'id' => 'troubleshooting', 'icon' => 'fas fa-stethoscope u-warning', 'label' => 'sidebar.group_troubleshooting',
+        'items' => [
+            ['href' => '/asterisk-logs', 'icon' => 'fas fa-file-alt', 'label' => 'sidebar.item_asterisk_logs', 'show' => $isAdmin, 'pages' => ['asterisk_logs.php']],
         ],
     ],
 ];

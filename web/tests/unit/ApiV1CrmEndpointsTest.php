@@ -119,8 +119,9 @@ ApiV1Controller::serve(" . var_export("/api/v1/" . $path, true) . ");";
 
     public function testARetriedClickToCallIsNotPlacedTwice(): void
     {
-        $this->db->exec("INSERT INTO sys_users (username, password_hash, full_name, email, role, is_active, is_device, token_epoch, extension)
-            VALUES ('zz_crm_ext', '', 'CRM', '', 'user', 1, 0, 0, '79801')");
+        // Fork has no is_device column on sys_users (upstream 5d9fa8a, not an ancestor).
+        $this->db->exec("INSERT INTO sys_users (username, password_hash, full_name, email, role, is_active, token_epoch, extension)
+            VALUES ('zz_crm_ext', '', 'CRM', '', 'user', 1, 0, '79801')");
         $body = ['from_extension' => '79801', 'to_number' => '05321112233', 'client_request_id' => 'click-1'];
         $one = $this->api('POST', 'calls/originate', $body);
         $this->assertSame(200, $one['status'], $one['raw']);

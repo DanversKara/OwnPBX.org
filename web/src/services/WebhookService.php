@@ -19,6 +19,7 @@ class WebhookService
         'call.offered'             => 'Live: Call Offered to an Extension (screen pop)',
         'call.answered'            => 'Live: Call Answered by a Person',
         'call.completed'           => 'Live: Call Completed (outcome, wait and talk time)',
+        'call.ai_completed'        => 'Call AI Analysis Ready (summary, transcript, quality score)',
         'recording.ready'          => 'Call Recording Ready (final MP3, /api/v1/recordings/{id})',
         'voicemail.created'        => 'New Voicemail Left',
         'voicemail.received'       => 'Voicemail Received & Processed',

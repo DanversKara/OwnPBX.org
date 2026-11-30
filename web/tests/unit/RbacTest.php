@@ -52,6 +52,12 @@ final class RbacTest extends TestCase
         // Added 2026-11-27: this key covers PBX Settings, Transports and the UI kit, and what it
         // writes is the call path - PJSIP and RTP settings, the TLS transport, T.38.
         'asterisk_settings',
+        // Added with batch 9 (1.75.126): the 046d716 wiring cluster's new admin-only modules.
+        'connections',
+        'custom_configs',
+        'troubleshooting',
+        'call_modifiers',
+        'parking',
     ];
 
     protected function setUp(): void
