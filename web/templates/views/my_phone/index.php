@@ -32,7 +32,7 @@ $vmNa = (int)($details['vm_on_noanswer'] ?? 0);
 $vmBusy = (int)($details['vm_on_busy'] ?? 0);
 $vmUnavail = (int)($details['vm_on_unavail'] ?? 0);
 $vmAlways = (int)($details['vm_always'] ?? 0);
-$isFaxUser = (($_SESSION['user_role'] ?? '') === 'fax_user' || ($details['extension_type'] ?? '') === 'fax');
+$isFaxUser = (userHasRole('fax_user') || ($details['extension_type'] ?? '') === 'fax');
 if ($isFaxUser && ($currentTab ?? '') === 'voicemail') {
     $currentTab = 'history';
 }
@@ -122,6 +122,11 @@ if ($isFaxUser && ($currentTab ?? '') === 'voicemail') {
                 </div>
                 <div class="u-flex-center">
                     <a href="/my-phone?tab=history" class="btn btn-icon btn-secondary btn-sm" title="<?php echo t('common.refresh'); ?>"><i class="fas fa-sync-alt"></i></a>
+                    <?php if (!$isFaxUser): ?>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="openQrLoginModal()" title="<?php echo htmlspecialchars(t('my_phone.mobile_qr')); ?>">
+                        <i class="fas fa-qrcode"></i> <?php echo t('my_phone.show_qr'); ?>
+                    </button>
+                    <?php endif; ?>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="switchMyPhoneTab('calls')" title="<?php echo htmlspecialchars(t('my_phone.tab_calls')); ?>">
                         <i class="fas fa-phone-alt"></i> <?php echo t('my_phone.tab_calls'); ?>
                     </button>
@@ -515,6 +520,37 @@ if ($isFaxUser && ($currentTab ?? '') === 'voicemail') {
                             </div>
                             <small class="u-muted u-fs-11 u-mt-2" style="display: block;">
                                 <?php echo t('my_phone.cf_noanswer_help'); ?>
+                            </small>
+                        </div>
+
+                        <!-- 4. Follow Me -->
+                        <?php $fmMode = ($details['followme_mode'] ?? '') === 'parallel' ? 'parallel' : 'sequential'; $fmRing = (int) ($details['followme_ring_time'] ?? 20); ?>
+                        <div class="form-group u-mb-0 u-mt-10">
+                            <label class="form-label u-fs-11-5 u-fw-600 u-d-flex u-ai-center u-jc-space-between u-mb-4">
+                                <span><i class="fas fa-people-arrows u-primary u-mr-4"></i> <?php echo t('extensions.followme_title'); ?></span>
+                                <?php if (!empty($details['followme_numbers'])): ?>
+                                    <span class="badge badge-info u-fs-10 u-p-2-8"><i class="fas fa-check"></i> <?php echo t('my_phone.active'); ?></span>
+                                <?php endif; ?>
+                            </label>
+                            <input type="text" name="followme_numbers" value="<?php echo htmlspecialchars(str_replace(',', ', ', (string) ($details['followme_numbers'] ?? ''))); ?>" class="form-control form-control-sm u-fs-12-5" placeholder="05321234567, 1005">
+                            <div class="u-flex-gap u-mt-6">
+                                <select name="followme_mode" class="form-control form-control-sm u-fs-12 u-flex-1">
+                                    <option value="sequential" <?php echo $fmMode === 'sequential' ? 'selected' : ''; ?>><?php echo t('extensions.followme_sequential'); ?></option>
+                                    <option value="parallel" <?php echo $fmMode === 'parallel' ? 'selected' : ''; ?>><?php echo t('extensions.followme_parallel'); ?></option>
+                                </select>
+                                <select name="followme_ring_time" class="form-control form-control-sm u-w-90 u-fs-12" title="<?php echo t('extensions.followme_ring_time'); ?>">
+                                    <?php foreach ([10, 15, 20, 25, 30, 45] as $s): ?>
+                                        <option value="<?php echo $s; ?>" <?php echo $fmRing === $s ? 'selected' : ''; ?>><?php echo $s; ?> <?php echo t('my_phone.sec'); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <label class="u-d-inline-flex u-ai-center u-gap-6 u-fs-11 u-pointer u-mt-6">
+                                <input type="hidden" name="followme_confirm" value="0">
+                                <input type="checkbox" name="followme_confirm" value="1" class="u-accent" <?php echo !isset($details['followme_confirm']) || !empty($details['followme_confirm']) ? 'checked' : ''; ?>>
+                                <span><?php echo t('extensions.followme_confirm'); ?></span>
+                            </label>
+                            <small class="u-muted u-fs-11 u-mt-2" style="display: block;">
+                                <?php echo t('extensions.followme_numbers_help'); ?>
                             </small>
                         </div>
                     </div>

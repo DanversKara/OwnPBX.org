@@ -180,6 +180,17 @@ function userHasRole(string $role): bool
     return in_array($role, userRoles(), true);
 }
 
+/**
+ * The user's effective role as a single string (upstream 046d716's one-liner,
+ * kept verbatim — it is safe here because it delegates to the fork's
+ * effective-role userHasRole(), so a remote admin never reads 'admin').
+ * Added when d515eea's cc_audio.php started calling it.
+ */
+function userEffectiveRole(): string
+{
+    return userHasRole('admin') ? 'admin' : (string) ($_SESSION['user_role'] ?? '');
+}
+
 /** Is the signed-in admin currently limited because this request is remote? */
 function isRemoteLimitedAdmin(): bool
 {
@@ -302,6 +313,8 @@ function getModuleKeyForPage($page = null) {
         'ivrs.php'              => 'ivrs',
         // SQL against the external databases: administrators only, like them.
         'ivr_data_steps.php'    => 'external_dbs',
+        // Code that runs on the server: administrators only, like scheduled tasks.
+        'agi_scripts.php'       => 'scheduled_tasks',
         'extensions.php'        => 'extensions',
         'phones.php'            => 'phones',
         'phone_keys.php'        => 'phones',
@@ -313,6 +326,8 @@ function getModuleKeyForPage($page = null) {
         'vpn_client.php'        => 'phones',
         'reverse_proxy.php'     => 'phones',
         'phone_logs.php'        => 'phones',
+        'asterisk_logs.php'     => 'troubleshooting',
+        'call_modifiers.php'    => 'call_modifiers',
         'ring_groups.php'       => 'ring_groups',
         'conferences.php'       => 'conferences',
         'meetings.php'          => 'meetings',
@@ -357,6 +372,7 @@ function getModuleKeyForPage($page = null) {
         'plugins.php'               => 'plugins',
         'api_keys.php'              => 'api_keys',
         'webhooks.php'              => 'webhooks',
+        'connections.php'           => 'connections',
         'external_dbs.php'          => 'external_dbs',
         'google_integration.php'    => 'google_integration',
         'ms_teams.php'              => 'ms_teams',
@@ -517,7 +533,7 @@ function billingRoleGrants(string $module_key, string $action): bool
  */
 function adminOnlyModuleKeys(): array
 {
-    return ['advanced_config', 'roles', 'system_users', 'firewall', 'fail2ban', 'mail_settings', 'system_update', 'backup', 'scheduled_tasks', 'certificates', 'privacy', 'plugins', 'api_keys', 'webhooks', 'external_dbs', 'google_integration', 'phones', 'file_storage', 'ai_models', 'ai_cloud', 'ai_apps', 'assistant', 'health', 'call_quality', 'custom_dialplan', 'asterisk_settings'];
+    return ['advanced_config', 'roles', 'system_users', 'firewall', 'fail2ban', 'mail_settings', 'system_update', 'backup', 'scheduled_tasks', 'certificates', 'privacy', 'plugins', 'api_keys', 'webhooks', 'connections', 'external_dbs', 'google_integration', 'phones', 'file_storage', 'ai_models', 'ai_cloud', 'ai_apps', 'assistant', 'health', 'call_quality', 'custom_dialplan', 'custom_configs', 'troubleshooting', 'call_modifiers', 'parking', 'asterisk_settings'];
 }
 
 /**

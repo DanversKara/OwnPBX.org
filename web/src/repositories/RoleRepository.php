@@ -54,9 +54,12 @@ class RoleRepository extends BaseRepository
             'meetings'           => ['title' => 'Video Meetings', 'group' => 'PBX Management', 'actions' => $all],
             'boss_secretary'     => ['title' => 'Boss - Secretary', 'group' => 'PBX Management', 'actions' => $all],
             'end_call'           => ['title' => 'Hangup Actions', 'group' => 'PBX Management', 'actions' => $all],
+            'call_modifiers'     => ['title' => 'Call Modifiers', 'group' => 'PBX Management', 'actions' => $all, 'admin_only' => true],
+            'parking'            => ['title' => 'Call Parking', 'group' => 'PBX Management', 'actions' => ['view', 'edit'], 'admin_only' => true],
             'sounds'             => ['title' => 'Sounds & Music', 'group' => 'PBX Management', 'actions' => $all],
             'feature_codes'      => ['title' => 'Feature Codes (*)', 'group' => 'PBX Management', 'actions' => self::VAE],
             'custom_dialplan'    => ['title' => 'Custom Dialplan', 'group' => 'PBX Management', 'actions' => $all, 'admin_only' => true],
+            'custom_configs'     => ['title' => 'Custom Configs', 'group' => 'PBX Management', 'actions' => ['view', 'edit'], 'admin_only' => true],
             'advanced_config'    => ['title' => 'Advanced Configuration', 'group' => 'PBX Management', 'actions' => $all, 'admin_only' => true],
             'phones'             => ['title' => 'Phones', 'group' => 'Network & Devices', 'actions' => $all, 'admin_only' => true],
             'cc_board'           => ['title' => 'Wallboard', 'group' => 'Call Center', 'actions' => self::VA],
@@ -78,6 +81,7 @@ class RoleRepository extends BaseRepository
             'plugins'            => ['title' => 'Plugin Catalog', 'group' => 'Integrations', 'actions' => $all, 'admin_only' => true],
             'api_keys'           => ['title' => 'REST API Keys', 'group' => 'Integrations', 'actions' => $all, 'admin_only' => true],
             'webhooks'           => ['title' => 'Outbound Webhooks', 'group' => 'Integrations', 'actions' => $all, 'admin_only' => true],
+            'connections'        => ['title' => 'Connections (Odoo, CRM)', 'group' => 'Integrations', 'actions' => $all, 'admin_only' => true],
             'external_dbs'       => ['title' => 'External Databases', 'group' => 'Integrations', 'actions' => $all, 'admin_only' => true],
             'google_integration' => ['title' => 'Google Sign-in', 'group' => 'Integrations', 'actions' => self::VAE, 'admin_only' => true, 'plugin' => 'google-auth'],
             'ms_teams'           => ['title' => 'Microsoft Teams', 'group' => 'Integrations', 'actions' => $all, 'plugin' => 'ms-teams'],
@@ -88,6 +92,7 @@ class RoleRepository extends BaseRepository
             'certificates'       => ['title' => 'Certificates', 'group' => 'Security', 'actions' => self::VAE, 'admin_only' => true],
             'privacy'            => ['title' => 'GDPR & Data Privacy', 'group' => 'Security', 'actions' => $all, 'admin_only' => true],
             'audit_log'          => ['title' => 'Audit Log', 'group' => 'Security', 'actions' => self::VA],
+            'troubleshooting'    => ['title' => 'Troubleshooting', 'group' => 'Troubleshooting', 'actions' => self::VAE, 'admin_only' => true],
         ];
     }
 
@@ -130,6 +135,7 @@ class RoleRepository extends BaseRepository
             'AI' => 'ai',
             'Fax System' => 'fax_system',
             'Call Center' => 'call_center',
+            'Troubleshooting' => 'troubleshooting',
         ];
     }
 

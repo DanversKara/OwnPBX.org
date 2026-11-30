@@ -45,6 +45,33 @@ function buildDestinationLines($dest_type, $dest_id, $orig_did = '', $depth = 0)
             $lines[] = " same => n,Goto(aipbx-ivr-data-" . (int) $dest_id . ",s,1)";
             break;
 
+        case 'call_modifier':
+            $stMod = $db->prepare('SELECT * FROM pbx_call_modifiers WHERE id = ? AND is_active = 1');
+            $stMod->execute([(int) $dest_id]);
+            $mod = $stMod->fetch(PDO::FETCH_ASSOC);
+            // $depth: a modifier that leads to itself (or a ring of them) must end.
+            if ($mod && $depth < 5) {
+                if (($mod['mod_type'] ?? '') === 'language') {
+                    $lang = (string) ($mod['mod_value'] ?? '');
+                    if (in_array($lang, getAvailableLanguages(), true)) {
+                        $lines[] = " same => n,Set(CHANNEL(language)={$lang})";
+                    }
+                } elseif (($mod['mod_type'] ?? '') === 'cid_prefix') {
+                    $prefix = dialplanText((string) ($mod['mod_value'] ?? ''));
+                    if ($prefix !== '') {
+                        $lines[] = " same => n,Set(CALLERID(name)={$prefix} \${CALLERID(name)})";
+                    }
+                }
+                $next = buildDestinationLines((string) $mod['dest_type'], (string) ($mod['dest_id'] ?? ''), $orig_did, $depth + 1);
+                if ($next !== '') {
+                    $lines[] = $next;
+                }
+            } else {
+                // Deleted or switched off: the call must not run on into whatever follows.
+                $lines[] = " same => n,Hangup()";
+            }
+            break;
+
         case 'queue':
             // 2026-08-19: queue timeout/fallback/recording settings are per queue (pbx_queues)
             // now, not global sys_settings — several queues can behave differently.

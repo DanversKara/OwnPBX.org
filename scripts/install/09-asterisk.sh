@@ -23,7 +23,7 @@ if [[ ! -f /etc/asterisk/pbx/features_applicationmap.conf ]]; then
     chown asterisk:asterisk /etc/asterisk/pbx/features_applicationmap.conf 2>/dev/null || true
 fi
 
-for f in extensions.conf pjsip.conf pjsip_notify.conf queues.conf musiconhold.conf http.conf rtp.conf hep.conf modules.conf cdr.conf res_odbc.conf cdr_adaptive_odbc.conf extconfig.conf stasis.conf dnsmgr.conf cli_permissions.conf features.conf; do
+for f in extensions.conf pjsip.conf pjsip_notify.conf queues.conf musiconhold.conf http.conf rtp.conf hep.conf modules.conf res_parking.conf cdr.conf res_odbc.conf cdr_adaptive_odbc.conf extconfig.conf stasis.conf dnsmgr.conf cli_permissions.conf features.conf; do
     if [[ -f "$INSTALL_DIR/conf/asterisk/$f" ]]; then
         cp "$INSTALL_DIR/conf/asterisk/$f" /etc/asterisk/"$f"
     elif [[ -f "$INSTALL_DIR/asterisk-config/$f" ]]; then
@@ -87,10 +87,13 @@ chmod 600 /etc/asterisk/manager.conf
 # Administrator's lines from the Advanced configuration page live in pbx/user_<file>.conf. The line
 # goes in here because this script replaces several of these files on every upgrade. It takes effect
 # on the next reload, so no restart is needed; a file that is not there yet is simply skipped.
+# PBX -> Custom Configs writes pbx/<file>_custom.conf, pulled in the same way, after it.
 for f in rtp features queues voicemail musiconhold cdr logger manager udptl indications confbridge; do
     [[ -f "/etc/asterisk/$f.conf" ]] || continue
     grep -q "pbx/user_$f.conf" "/etc/asterisk/$f.conf" \
         || printf '\n#tryinclude "pbx/user_%s.conf"\n' "$f" >> "/etc/asterisk/$f.conf"
+    grep -q "pbx/${f}_custom.conf" "/etc/asterisk/$f.conf" \
+        || printf '#tryinclude "pbx/%s_custom.conf"\n' "$f" >> "/etc/asterisk/$f.conf"
 done
 
 # Install Asterisk Sound Prompts (Turkish & WebRTC/IVR custom sounds)
@@ -302,6 +305,7 @@ php /var/www/html/src/asterisk_sync.php \
     || warn "Asterisk configuration sync reported an error — open the portal and apply the pending changes"
 
 systemctl restart aipbx-webhook-worker.service 2>/dev/null || true
+systemctl restart aipbx-call-events.service 2>/dev/null || true
 
 ok "Asterisk configured"
 

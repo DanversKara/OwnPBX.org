@@ -33,7 +33,7 @@ class MyPhoneController extends BaseController
 
                 $currentExtDetails = MyPhoneRepository::getUserExtensionDetails($userId) ?: [];
                 $mode = $currentExtDetails['allowed_phone_mode'] ?? ($user['allowed_phone_mode'] ?? 'web');
-                if (($_SESSION['user_role'] ?? '') === 'admin') {
+                if (userHasRole('admin')) {
                     if (isset($_POST['phone_modes']) && is_array($_POST['phone_modes'])) {
                         $mode = formatPhoneModes($_POST['phone_modes']);
                     } elseif (isset($_POST['allowed_phone_modes']) && is_array($_POST['allowed_phone_modes'])) {
@@ -56,6 +56,12 @@ class MyPhoneController extends BaseController
                 require_once dirname(__DIR__) . '/services/DndTimerService.php';
                 $dndMinutes = (string) ($_POST['dnd_minutes'] ?? '');
                 DndTimerService::apply($userId, (bool) $dnd, $dndMinutes === '' ? null : (int) $dndMinutes);
+                try {
+                    require_once dirname(__DIR__) . '/services/ExtensionService.php';
+                    MyPhoneRepository::updateFollowMe($userId, ExtensionService::followMeColumns($_POST));
+                } catch (\Exception $e) {
+                    static::notifyError($e->getMessage());
+                }
 
                 // Update session state for current user
                 $_SESSION['allowed_phone_mode'] = $mode;

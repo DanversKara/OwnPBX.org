@@ -48,7 +48,7 @@ if ($path === '/set-language') {
 if ($path === '/accept-license' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     requireLogin();
     header('Content-Type: application/json; charset=utf-8');
-    if (($_SESSION['user_role'] ?? '') !== 'admin') {
+    if (!userHasRole('admin')) {
         http_response_code(403);
         echo json_encode(['success' => false, 'error' => 'Admin privileges required.']);
         exit;

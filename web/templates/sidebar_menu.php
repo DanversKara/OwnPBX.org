@@ -15,7 +15,7 @@
  * Expects $role and $user (set by app_header.php).
  */
 $can = fn(string $module) => hasModulePermission($module, 'view');
-$isAdmin = ($role ?? '') === 'admin';
+$isAdmin = userHasRole('admin');
 
 // The call-center board is also open to queue supervisors without the
 // cc_board permission.
@@ -58,6 +58,7 @@ return [
             ['href' => '/backup', 'icon' => 'fas fa-box-archive', 'label' => 'sidebar.item_backup', 'show' => $isAdmin, 'pages' => ['backup.php']],
             ['href' => '/system-update', 'icon' => 'fas fa-cloud-arrow-down', 'label' => 'sidebar.item_system_update', 'show' => $isAdmin, 'pages' => ['system_update.php']],
             ['href' => '/scheduled-tasks', 'icon' => 'fas fa-calendar-check', 'label' => 'sidebar.item_scheduled_tasks', 'show' => $isAdmin, 'pages' => ['scheduled_tasks.php']],
+            ['href' => '/agi-scripts', 'icon' => 'fas fa-terminal', 'label' => 'agi_scripts.title', 'show' => $isAdmin, 'pages' => ['agi_scripts.php']],
             ['href' => '/health', 'icon' => 'fas fa-heart-pulse', 'label' => 'sidebar.item_health', 'show' => $isAdmin, 'pages' => ['health.php']],
             ['href' => '/help', 'icon' => 'fas fa-book', 'label' => 'sidebar.item_help', 'show' => $isAdmin, 'pages' => ['help.php']],
         ],
@@ -87,10 +88,13 @@ return [
             ['href' => '/meetings', 'icon' => 'fas fa-video', 'label' => 'sidebar.item_meetings', 'show' => $can('meetings'), 'pages' => ['meetings.php'], 'uri' => '/meetings'],
             ['href' => '/boss-secretary', 'icon' => 'fas fa-user-tie', 'label' => 'sidebar.item_boss_secretary', 'show' => $can('boss_secretary'), 'pages' => ['boss_secretary.php'], 'uri' => '/boss-secretary'],
             ['href' => '/end-call', 'icon' => 'fas fa-phone-slash', 'label' => 'sidebar.item_end_call', 'show' => $can('end_call'), 'pages' => ['end_call.php']],
+            ['href' => '/call-modifiers', 'icon' => 'fas fa-tags', 'label' => 'sidebar.item_call_modifiers', 'show' => $isAdmin, 'pages' => ['call_modifiers.php']],
+            ['href' => '/parking', 'icon' => 'fas fa-parking', 'label' => 'sidebar.item_parking', 'show' => $isAdmin, 'pages' => ['parking.php']],
             ['href' => '/sounds', 'icon' => 'fas fa-music', 'label' => 'sidebar.item_sounds', 'show' => $can('sounds'), 'pages' => ['sounds.php']],
             ['href' => '/feature-codes', 'icon' => 'fas fa-hashtag', 'label' => 'sidebar.item_feature_codes', 'title' => 'sidebar.item_feature_codes_tooltip', 'show' => $can('feature_codes'), 'pages' => ['feature_codes.php']],
             ['href' => '/feature-codes-status', 'icon' => 'fas fa-list-check', 'label' => 'sidebar.item_feature_codes_status', 'show' => $can('feature_codes'), 'pages' => ['feature_codes_status.php']],
             ['href' => '/custom-dialplan', 'icon' => 'fas fa-code', 'label' => 'sidebar.item_custom_dialplan', 'show' => $can('custom_dialplan'), 'pages' => ['custom_dialplan.php'], 'uri' => '/custom-dialplan'],
+            ['href' => '/custom-configs', 'icon' => 'fas fa-file-code', 'label' => 'sidebar.item_custom_configs', 'show' => $isAdmin, 'pages' => ['custom_configs.php'], 'uri' => '/custom-configs'],
             ['href' => '/advanced-config', 'icon' => 'fas fa-sliders-h', 'label' => 'sidebar.item_advanced_config', 'show' => $can('advanced_config'), 'pages' => ['advanced_config.php'], 'uri' => '/advanced-config'],
         ],
     ],
@@ -112,6 +116,7 @@ return [
             ['href' => '/phones', 'icon' => 'fas fa-phone', 'label' => 'sidebar.item_phones', 'show' => $can('phones'), 'pages' => ['phones.php', 'phone_keys.php']],
             ['href' => '/phone-regions', 'icon' => 'fas fa-map-marker-alt', 'label' => 'sidebar.item_phone_regions', 'show' => $isAdmin, 'pages' => ['phone_regions.php']],
             ['href' => '/phone-logs', 'icon' => 'fas fa-scroll', 'label' => 'sidebar.item_phone_logs', 'show' => $isAdmin, 'pages' => ['phone_logs.php']],
+            ['href' => '/asterisk-logs', 'icon' => 'fas fa-file-alt', 'label' => 'sidebar.item_asterisk_logs', 'show' => $isAdmin, 'pages' => ['asterisk_logs.php']],
         ],
     ],
     [
@@ -151,7 +156,9 @@ return [
             ['href' => '/plugins', 'icon' => 'fas fa-puzzle-piece', 'label' => 'sidebar.item_plugins', 'show' => $isAdmin, 'pages' => ['plugins.php']],
             ['href' => '/api-keys', 'icon' => 'fas fa-key', 'label' => 'sidebar.item_api_keys', 'show' => $isAdmin, 'pages' => ['api_keys.php'], 'uri' => '/api-keys'],
             ['href' => '/webhooks', 'icon' => 'fas fa-satellite-dish', 'label' => 'sidebar.item_webhooks', 'show' => $isAdmin, 'pages' => ['webhooks.php'], 'uri' => '/webhooks'],
+            ['href' => '/connections', 'icon' => 'fas fa-link', 'label' => 'sidebar.item_connections', 'show' => $isAdmin, 'pages' => ['connections.php'], 'uri' => '/connections'],
             ['href' => '/external-dbs', 'icon' => 'fas fa-database', 'label' => 'sidebar.item_external_dbs', 'show' => $isAdmin, 'pages' => ['external_dbs.php'], 'uri' => '/external-dbs'],
+            ['href' => '/dynamic-routing', 'icon' => 'fas fa-route', 'label' => 'dynamic_routing.title', 'show' => $isAdmin, 'pages' => ['ivr_data_steps.php']],
             ['href' => '/google-integration', 'icon' => 'fab fa-google', 'icon_style' => 'color: #ea4335;', 'label' => 'sidebar.item_google_integration', 'show' => $isAdmin && $pluginOn('google-auth'), 'pages' => ['google_integration.php'], 'uri' => '/google-integration'],
             ['href' => '/ms-teams', 'icon' => 'fab fa-windows', 'icon_style' => 'color: #6264a7;', 'label' => 'sidebar.item_ms_teams', 'show' => $can('ms_teams') && $pluginOn('ms-teams'), 'pages' => ['ms_teams.php']],
             ['href' => '/web-widgets', 'icon' => 'fas fa-headset', 'label' => 'sidebar.item_web_widgets', 'show' => $can('web_widgets') && $pluginOn('web-widgets'), 'pages' => ['web_widgets.php', 'business_cards.php']],
@@ -169,6 +176,7 @@ return [
             ['href' => '/certificates', 'icon' => 'fas fa-certificate', 'label' => 'sidebar.item_certificates', 'show' => $isAdmin, 'pages' => ['certificates.php']],
             ['href' => '/privacy', 'icon' => 'fas fa-user-lock', 'label' => 'sidebar.item_privacy', 'show' => $isAdmin, 'pages' => ['privacy.php']],
             ['href' => '/audit-log', 'icon' => 'fas fa-shield-alt', 'label' => 'sidebar.item_audit_log', 'show' => $can('audit_log'), 'pages' => ['audit_log.php']],
+            ...PluginManager::dynamicSidebarItems($isAdmin, 'security'),
         ],
     ],
 ];

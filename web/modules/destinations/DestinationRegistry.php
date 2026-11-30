@@ -53,6 +53,57 @@ class DestinationRegistry {
         return $mod ? $mod->getOptions() : [];
     }
 
+    /** Table => prefixes of its destination columns (<prefix>_type, <prefix>_id). */
+    public const DEST_COLUMNS = [
+        'pbx_dids' => ['dest'], 'pbx_ivr_entries' => ['dest'], 'pbx_ivrs' => ['timeout_dest', 'invalid_dest'],
+        'pbx_time_conditions' => ['match_dest', 'nomatch_dest'], 'pbx_announcements' => ['post_dest'],
+        'pbx_boss_secretary_groups' => ['fallback_dest'], 'pbx_ring_groups' => ['fallback_dest'],
+        'pbx_ivr_data_steps' => ['found_dest', 'not_found_dest', 'timeout_dest'], 'pbx_web_widgets' => ['dest'],
+        'pbx_ai_apps' => ['dest'], 'pbx_ai_agents' => ['handover_dest', 'fallback_dest'],
+        'pbx_call_modifiers' => ['dest'],
+    ];
+
+    /**
+     * How many places send calls to $type with one of $ids (a queue is stored
+     * by name or by id): every destination column of DEST_COLUMNS and the rules
+     * of time conditions. $except: table => null to leave it out (a caller that
+     * lists those rows itself), or [column, value] to leave out the rows of the
+     * thing being deleted (an IVR's own entries). A table of a feature that is
+     * not installed counts as none.
+     *
+     * @param string|list<string> $ids
+     * @param array<string, null|array{0: string, 1: int|string}> $except
+     */
+    public static function usageCount(string $type, $ids, array $except = []): int {
+        $ids = array_values(array_unique(array_map('strval', (array) $ids)));
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        $db = \getDB();
+        $n = 0;
+        $tables = self::DEST_COLUMNS + ['pbx_time_conditions#rules' => ['rules']];
+        foreach ($tables as $key => $prefixes) {
+            $table = explode('#', $key)[0];
+            if (array_key_exists($table, $except) && $except[$table] === null) {
+                continue;
+            }
+            [$skipSql, $skipArg] = isset($except[$table]) ? [' AND ' . $except[$table][0] . ' != ?', [$except[$table][1]]] : ['', []];
+            foreach ($prefixes as $p) {
+                try {
+                    if ($p === 'rules') {
+                        $alt = implode('|', array_map(fn($id) => preg_quote($id), $ids));
+                        $st = $db->prepare("SELECT COUNT(*) FROM {$table} WHERE rules_json REGEXP ?{$skipSql}");
+                        $st->execute(['"(match|nomatch)_dest_type":"' . preg_quote($type) . '","(match|nomatch)_dest_id":"?(' . $alt . ')"?[,}]', ...$skipArg]);
+                    } else {
+                        $st = $db->prepare("SELECT COUNT(*) FROM {$table} WHERE {$p}_type = ? AND {$p}_id IN ({$in}){$skipSql}");
+                        $st->execute([$type, ...$ids, ...$skipArg]);
+                    }
+                    $n += (int) $st->fetchColumn();
+                } catch (\Throwable $e) {
+                }
+            }
+        }
+        return $n;
+    }
+
     /**
      * Resolve a stored dest_type/dest_id pair to its current human-readable name
      * (e.g. 'queue' + 'queue_cc' -> "CM (queue_cc)"). Returns null if the module is
@@ -106,6 +157,7 @@ class DestinationRegistry {
             'extension'      => 'badge-info',
             'fax'            => 'badge-warning',
             'announcement'   => 'badge-purple',
+            'call_modifier'  => 'badge-purple',
             'time_condition' => 'badge-teal',
             'outbound_route' => 'badge-indigo',
             'hangup'         => 'badge-danger',

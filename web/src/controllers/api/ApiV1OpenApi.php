@@ -64,6 +64,7 @@ final class ApiV1OpenApi
                 '/calls/originate'         => ['post' => ['summary' => 'Click-to-call originate', 'tags' => ['Calls']]],
                 '/calls/hangup'            => ['post' => ['summary' => 'Hangup an active channel', 'tags' => ['Calls']]],
                 '/cdr'                     => ['get' => ['summary' => 'Query Call Detail Records (CDR)', 'tags' => ['Calls']]],
+                '/recordings/{id}'         => ['get' => ['summary' => 'Audio of a call record (id from /cdr or the call events); ?download=1 as attachment', 'tags' => ['Calls']]],
                 '/voicemails'              => ['get' => ['summary' => 'List voicemails for an extension', 'tags' => ['Calls']]],
                 '/web-widgets'             => ['get' => ['summary' => 'List website call widgets', 'tags' => ['Plugins']], 'post' => ['summary' => 'Create or update website call widget', 'tags' => ['Plugins']]],
                 '/webhooks'                => ['get' => ['summary' => 'List outbound webhooks', 'tags' => ['Webhooks']], 'post' => ['summary' => 'Create outbound webhook', 'tags' => ['Webhooks']]],

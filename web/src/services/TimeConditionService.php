@@ -64,6 +64,10 @@ class TimeConditionService {
             ) ?? '');
             assertInternalNumberAvailable($internal_number, 'time_condition', $tc_id);
 
+            $timezone = trim((string) ($data['timezone'] ?? ''));
+            if ($timezone !== '' && !in_array($timezone, \DateTimeZone::listIdentifiers(), true)) {
+                throw new \Exception(t('srv_tc.err_timezone'));
+            }
 
             $is_new = ($tc_id <= 0);
             $row = [
@@ -76,6 +80,7 @@ class TimeConditionService {
                 'nomatch_dest_id' => $nomatch_dest_id,
                 'rules_json' => $rules_json,
                 'internal_number' => $internal_number !== '' ? $internal_number : null,
+                'timezone' => $timezone !== '' ? $timezone : null,
                 'is_active' => $is_active
             ];
             // A new condition belongs to its creator when they are a billing
@@ -160,6 +165,8 @@ class TimeConditionService {
             $holidays_raw = trim($data['holidays'] ?? '');
             $holidays_arr = array_filter(array_map('trim', explode(',', $holidays_raw)));
             $holidays_json = !empty($holidays_arr) ? json_encode(array_values($holidays_arr)) : null;
+            require_once __DIR__ . '/HolidayCalendarService.php';
+            $calendar_ids = HolidayCalendarService::idCsv($data['holiday_calendars'] ?? []);
 
             if (strlen($time_start) == 5) $time_start .= ':00';
             if (strlen($time_end) == 5) $time_end .= ':00';
@@ -168,16 +175,18 @@ class TimeConditionService {
 
             $db = getDB();
             if ($tg_id > 0) {
-                $stmt = $db->prepare("UPDATE pbx_time_groups SET title = ?, time_start = ?, time_end = ?, days_of_week = ?, holidays_json = ?, is_active = ? WHERE id = ?");
-                $stmt->execute([$title, $time_start, $time_end, $days, $holidays_json, $is_active, $tg_id]);
+                $stmt = $db->prepare("UPDATE pbx_time_groups SET title = ?, time_start = ?, time_end = ?, days_of_week = ?, holidays_json = ?, holiday_calendar_ids = ?, is_active = ? WHERE id = ?");
+                $stmt->execute([$title, $time_start, $time_end, $days, $holidays_json, $calendar_ids, $is_active, $tg_id]);
                 $msg = sprintf(t('srv_tc.group_updated'), $title);
                 $group_id = $tg_id;
                 $group_action = 'update';
             } else {
                 // A new group belongs to its creator when they are a billing
                 // user; an update never moves the owner. Admins leave it NULL.
-                $cols = ['title', 'time_start', 'time_end', 'days_of_week', 'holidays_json', 'is_active'];
-                $vals = [$title, $time_start, $time_end, $days, $holidays_json, $is_active];
+                // Upstream 52806a9 adds holiday_calendar_ids as a fixed column;
+                // it joins the fork's dynamic column list the same way.
+                $cols = ['title', 'time_start', 'time_end', 'days_of_week', 'holidays_json', 'holiday_calendar_ids', 'is_active'];
+                $vals = [$title, $time_start, $time_end, $days, $holidays_json, $calendar_ids, $is_active];
                 if (BillingRoleBridge::ownerColumnExists('pbx_time_groups')) {
                     $cols[] = 'owner_extension';
                     $vals[] = BillingRoleBridge::creatorOwnerExtension();

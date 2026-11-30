@@ -92,6 +92,8 @@ final class ApiV1Controller
                     ApiV1PbxHandlers::handleCdr($method, $idOrSub);
                 case 'voicemails':
                     ApiV1PbxHandlers::handleVoicemails($method, $idOrSub);
+                case 'recordings':
+                    ApiV1PbxHandlers::handleRecordings($method, $idOrSub, $subAction);
                 case 'announcements':
                     self::handleAnnouncements($method, $idOrSub, $subAction);
                 case 'phones':
@@ -521,12 +523,12 @@ final class ApiV1Controller
     }
 
     /**
-     * Execute a loopback `/api/v1/*` request on behalf of an enabled plugin or admin assistant.
+     * Execute a loopback `/api/v1/*` request on behalf of an enabled plugin.
      *
      * @param array<string, mixed> $body
      * @return array{status_code: int, response: array<string, mixed>}
      */
-    public static function invokeLoopback(string $method, string $path, array $body = [], string $pluginSlug = 'ai-assistant'): array
+    public static function invokeLoopback(string $method, string $path, array $body, string $pluginSlug): array
     {
         if (!PluginManager::isEnabled($pluginSlug)) {
             return [
