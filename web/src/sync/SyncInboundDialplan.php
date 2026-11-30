@@ -393,8 +393,10 @@ function __syncInboundDialplanBody() {
 /**
  * [sub-trunk-limit]: channels (inbound "trunkin" and outbound "trunk" groups
  * together) and calls per minute of one trunk. ARG1 trunk, ARG2 max channels,
- * ARG3 calls per minute (0 = none), ARG4 group of this call. TRUNK_LIMIT is
- * empty when the call may go on, "channels" or "rate" when it is refused; a
+ * ARG3 calls per minute (0 = none), ARG4 group of this call, ARG5 1 when the
+ * trunk has a monthly limit that refuses calls (astdb trunkmonth/<trunk> = over,
+ * set by TrunkUsageService). TRUNK_LIMIT is empty when the call may go on,
+ * "monthly", "channels" or "rate" when it is refused; a
  * refused call leaves the group and is counted in astdb trunkblock/<trunk>
  * ("first:count:reason:last", a 15-minute window) for the health check
  * "Trunk limits". The minute counter is astdb trunkrate/<trunk>.
@@ -404,6 +406,7 @@ function trunkLimitSubroutine(): string
     return "[sub-trunk-limit]\n"
         . "exten => s,1,Set(TRUNK_LIMIT=)\n"
         . " same => n,Set(GROUP(\${ARG4})=\${ARG1})\n"
+        . " same => n,GotoIf(\$[\"\${ARG5}\" = \"1\" & \"\${DB(trunkmonth/\${ARG1})}\" = \"over\"]?month)\n"
         . " same => n,GotoIf(\$[0\${ARG2} = 0]?rate)\n"
         . " same => n,GotoIf(\$[\${GROUP_COUNT(\${ARG1}@trunk)} + \${GROUP_COUNT(\${ARG1}@trunkin)} > \${ARG2}]?full)\n"
         . " same => n(rate),GotoIf(\$[0\${ARG3} = 0]?ok)\n"
@@ -413,6 +416,8 @@ function trunkLimitSubroutine(): string
         . " same => n,Set(DB(trunkrate/\${ARG1})=\${min}:\${cnt})\n"
         . " same => n,GotoIf(\$[\${cnt} > \${ARG3}]?over)\n"
         . " same => n(ok),Return()\n"
+        . " same => n(month),Set(TRUNK_LIMIT=monthly)\n"
+        . " same => n,Goto(refused)\n"
         . " same => n(full),Set(TRUNK_LIMIT=channels)\n"
         . " same => n,Goto(refused)\n"
         . " same => n(over),Set(TRUNK_LIMIT=rate)\n"

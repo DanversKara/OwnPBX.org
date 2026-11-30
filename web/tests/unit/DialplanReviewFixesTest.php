@@ -15,15 +15,23 @@ final class DialplanReviewFixesTest extends TestCase
                    VALUES (7931, 'zz_fix_tg', '09:00:00', '18:00:00', '1,2,3,4,5', 1)");
         $db->exec("INSERT INTO pbx_time_conditions (id, title, time_group_id, match_dest_type, match_dest_id, nomatch_dest_type, nomatch_dest_id, is_active)
                    VALUES (7931, 'zz_fix_tc', 7931, 'queue', 'zz_fix_q', 'queue', 'zz_fix_q', 1)");
+        // Fork adaptation of the batch-8 queue recording model (upstream 3e5084b):
+        // the default record_mode 'answer' records through the queue_record.php
+        // AGI hook, so no inline MixMonitor labels are emitted. The unique
+        // skip labels only exist in record_mode 'enter', so the queue under
+        // test is one — and the labels are queue_rec_N now, not kayit_var_<queue>.
+        $db->exec("INSERT INTO pbx_queues (queue_name, title, is_active, record_enabled, record_mode)
+                   VALUES ('zz_fix_q', 'ZZ fix', 1, 1, 'enter')");
         try {
             $this->assertTrue(syncTimeCondition(7931));
             $conf = (string) file_get_contents(ASTERISK_PBX_DIR . '/extensions_timecondition_7931.conf');
         } finally {
             $db->exec('DELETE FROM pbx_time_conditions WHERE id = 7931');
             $db->exec('DELETE FROM pbx_time_groups WHERE id = 7931');
+            $db->exec("DELETE FROM pbx_queues WHERE queue_name = 'zz_fix_q'");
             @unlink(ASTERISK_PBX_DIR . '/extensions_timecondition_7931.conf');
         }
-        preg_match_all('/n\((kayit_var_zz_fix_q[^)]*)\)/', $conf, $m);
+        preg_match_all('/n\((queue_rec_[^)]*)\)/', $conf, $m);
         $this->assertCount(2, $m[1], 'both branches record');
         $this->assertCount(2, array_unique($m[1]), 'a repeated label made the second branch jump to the first');
     }

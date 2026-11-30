@@ -50,13 +50,16 @@ final class QueueImprovementsTest extends TestCase
         $this->assertSame(0, QueueHelper::memberLevel('7962', 'zzq'));
 
         $d = buildDestinationLines('queue', 'zzq');
-        $this->assertStringContainsString('Queue(zzq,tTc,', $d);
+        // Fork: the T flag comes from callerXferOpt() — on for PBX callers,
+        // off for website-widget calls (a visitor must not blind-transfer
+        // whoever answered) — not upstream's literal 'tTc'/'tT'.
+        $this->assertStringContainsString('Queue(zzq,t${IF($["${AIPBX_WIDGET}" = "1"]?:T)}c,', $d);
         $this->assertStringContainsString('Gosub(sub-queue-survey,s,1(zzq,custom/zz_rate))', $d);
         // Not answered: the fallback, not the survey.
         $this->assertMatchesRegularExpression('/GotoIf\(\$\["\$\{MEMBERINTERFACE\}" = ""\]\?qsurvey_no_\d+\)/', $d);
 
         $db->exec("UPDATE pbx_queues SET survey_enabled = 0 WHERE queue_name = 'zzq'");
-        $this->assertStringContainsString('Queue(zzq,tT,', buildDestinationLines('queue', 'zzq'));
+        $this->assertStringContainsString('Queue(zzq,t${IF($["${AIPBX_WIDGET}" = "1"]?:T)},', buildDestinationLines('queue', 'zzq'));
 
         syncGeneralDialplan();
         $conf = (string) file_get_contents(ASTERISK_PBX_DIR . '/extensions_general.conf');
