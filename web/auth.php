@@ -154,6 +154,32 @@ function effectiveUserRoles(): array
     return ['user', 'fax_user'];
 }
 
+/**
+ * Fork adaptation of upstream's userRoles()/userHasRole() (046d716): upstream
+ * reads the raw session role + $_SESSION['user_roles'] (extra roles from the
+ * sys_user_roles table, which the fork declined in 9c97513). The fork has
+ * neither, and the raw session role would give a REMOTE admin ['admin'] — a
+ * privilege leak at the spy_call gate (web/api/cc_actions/queues.php) and the
+ * queue-log recordings rule (QueueLogController). effectiveUserRoles() is the
+ * source instead, so the 1.75.57 remote-admin limit holds: local admin →
+ * ['admin'], remote admin → ['user', 'fax_user'].
+ *
+ * @return list<string> the signed-in user's effective roles for this request
+ */
+function userRoles(): array
+{
+    return array_values(array_filter(
+        effectiveUserRoles(),
+        static fn($r) => is_string($r) && $r !== ''
+    ));
+}
+
+/** Whether one of the signed-in user's effective roles is $role. */
+function userHasRole(string $role): bool
+{
+    return in_array($role, userRoles(), true);
+}
+
 /** Is the signed-in admin currently limited because this request is remote? */
 function isRemoteLimitedAdmin(): bool
 {
