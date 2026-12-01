@@ -216,6 +216,7 @@ release first; `aipbx-update` does both steps in one run. See [INSTALL.md](INSTA
 - **NAT handled in the generator** — public/private address mapping for ICE and every SIP transport;
   see [WebRTC, NAT and TURN](docs/webrtc-nat.md)
 - **Opus + DTLS-SRTP** encrypted audio
+- **Side by side with [DialDeck](https://github.com/DanversKara/dialdeck)** — OwnPBX has the browser phone above built in, but you can also run DialDeck next to it: a standalone self-hosted browser phone with a built-in WebRTC↔SIP gateway. Point it at any OwnPBX extension and it works alongside the built-in phone, and it works with any other SIP PBX too
 
 ### 🎥 Web Video Meetings & Guest Conferences (v1.60+)
 - **Selective Forwarding Unit (SFU) Architecture** — Built directly on Asterisk 22 `app_confbridge` (`video_mode=sfu`). RTP video streams are forwarded without CPU-intensive server-side transcoding, enabling modern browsers to render high-definition responsive gallery grids with multiple simultaneous participants.
